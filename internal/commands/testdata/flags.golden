@@ -1,0 +1,236 @@
+get-graph-closure
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --root array
+  --cluster string
+  --budget integer
+  --days integer
+  --status string enum=all|dead|cluster-under|stale
+  --search string
+  --limit integer
+  --offset integer
+get-report
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+list-absent-references
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --limit integer
+  --offset integer
+list-call-edges
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-class-call-edges
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class string required
+  --limit integer
+  --offset integer
+list-classes
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class string
+  --routed boolean
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-dependencies
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --status string enum=all|unused|unloaded|unreferenced|unreached|no-live-reference|failed-to-load|failed-to-initialize|counts-behind|without-evidence|stale|used|loaded|resources-only
+  --known-for-days integer
+  --limit integer
+  --offset integer
+list-endpoints
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --status string enum=all|module-disabled|live|counts-behind|without-evidence|never-called|stale|not-judged
+  --days integer
+  --order string enum=route|never_called_first|live_first
+  --framework string
+  --outside string enum=exclude|only
+  --class-prefix string
+  --known-for-days integer
+  --limit integer
+  --offset integer
+list-failed-to-initialize
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-failed-to-load
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-graph-roots
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --days integer
+  --status string enum=all|dead|cluster-under|stale
+  --search string
+  --limit integer
+  --offset integer
+list-instances
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+list-method-call-edges
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class string required
+  --method-name string required
+  --method-descriptor string required
+  --limit integer
+  --offset integer
+list-never-hit
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --kind string enum=method|branch
+  --routine string enum=exclude|include
+  --class-prefix string
+  --known-for-days integer
+  --limit integer
+  --offset integer
+list-never-initialized
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --known-for-days integer
+  --limit integer
+  --offset integer
+list-never-instantiated
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --known-for-days integer
+  --limit integer
+  --offset integer
+list-never-loaded
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-optional-parameters
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --status string enum=all|never-supplied|always-supplied
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-probes
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --kind string enum=method|branch|optional_argument
+  --class string
+  --routed boolean
+  --include-generated boolean
+  --include-unread boolean
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-removed
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-services
+  --include string enum=findings
+list-stale-hit
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --days integer
+  --kind string enum=method|branch
+  --order string enum=last_hit|class
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-unclassified
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --limit integer
+  --offset integer
+list-unreached-clusters
+  --service string required
+  --namespace string
+  --environment string
+  --version string
+  --active-within-days integer
+  --class-prefix string
+  --known-for-days integer
+  --limit integer
+  --offset integer
+whoami
