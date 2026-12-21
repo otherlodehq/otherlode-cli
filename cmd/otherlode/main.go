@@ -1,17 +1,42 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"log"
 	"os"
+	"os/signal"
 	"slices"
+	"strings"
 	"sync"
+	"syscall"
+	"time"
 
+	"go.otherlode.dev/cli/internal/client"
 	"go.otherlode.dev/cli/internal/commands"
+	"go.otherlode.dev/cli/internal/text"
 )
 
-var reservedWords = []string{"version", "help", "--help", "-h", "-help", "--version", "-v"}
+type environment struct {
+	getenv   func(string) string
+	stdin    io.Reader
+	stdinTTY bool
+	now      func() time.Time
+	sleep    func(context.Context, time.Duration) error
+	fetched  func()
+}
+
+var reservedWords = []string{"version", "help", "--help", "-h", "--version"}
+
+var (
+	errTerminated  = fmt.Errorf("terminated: %w", context.Canceled)
+	errInterrupted = fmt.Errorf("interrupted: %w", context.Canceled)
+)
+
+const helpHint = `Run "otherlode help" for the commands.`
 
 var loadTable = sync.OnceValues(commands.Load)
 
@@ -19,74 +44,207 @@ func usageText(t *commands.Table) string {
 	return "Usage: otherlode <command> [flags]\n\nCommands:\n" +
 		t.List(commands.Row{Name: "version", Summary: "Print the version"},
 			commands.Row{Name: "help", Summary: "Print this help, or the help of one command"}) +
-		"\nRun otherlode help <command> for the flags of a command.\n"
+		"\nRun otherlode help <command> for the flags of a command.\n" +
+		"An underscore in a command or flag name reads as a hyphen.\n"
 }
+
+var installed func()
+
+func signalChannel() chan os.Signal { return make(chan os.Signal, 2) }
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	log.SetOutput(io.Discard)
+	ctx, cancel := context.WithCancelCause(context.Background())
+	signals := signalChannel()
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	if installed != nil {
+		installed()
+	}
+	go func() {
+		first := <-signals
+		if first == syscall.SIGTERM {
+			cancel(errTerminated)
+		} else {
+			cancel(errInterrupted)
+		}
+		if second := <-signals; second == syscall.SIGTERM {
+			os.Exit(client.ExitTerminated)
+		}
+		os.Exit(client.ExitInterrupted)
+	}()
+	env := environment{getenv: os.Getenv, stdin: os.Stdin, stdinTTY: isTerminal(os.Stdin)}
+	os.Exit(run(ctx, env, os.Args[1:], os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdout, stderr io.Writer) int {
+type reporter struct {
+	stdout, stderr io.Writer
+	json           bool
+	key            string
+}
+
+func (r *reporter) fail(e client.Error) int {
+	e = e.WithKey(r.key)
+	if r.json {
+		_, _ = r.stderr.Write(append(e.JSON(), '\n'))
+	} else {
+		_, _ = fmt.Fprintln(r.stderr, e.Text())
+	}
+	return e.Exit
+}
+
+func (r *reporter) usageError(message, hint string) int {
+	return r.fail(client.Error{Message: message, Hint: hint, Exit: client.ExitUsage})
+}
+
+func (r *reporter) interrupted(ctx context.Context) int {
+	if errors.Is(context.Cause(ctx), errTerminated) {
+		return r.fail(client.Error{Message: "terminated", Exit: client.ExitTerminated})
+	}
+	return r.fail(client.Error{Message: "request cancelled", Exit: client.ExitInterrupted})
+}
+
+func (r *reporter) print(out string) int {
+	if _, err := io.WriteString(r.stdout, out); err != nil {
+		return r.cannotWrite(err)
+	}
+	return client.ExitOK
+}
+
+func (r *reporter) cannotWrite(err error) int {
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		err = pathErr.Err
+	}
+	return r.fail(client.Error{Message: "cannot write the output: " + err.Error(), Exit: client.ExitFailure})
+}
+
+func run(ctx context.Context, env environment, args []string, stdout, stderr io.Writer) int {
+	r := &reporter{stdout: stdout, stderr: stderr, json: jsonRequested(args)}
+	if k := strings.TrimRight(env.getenv(client.KeyEnv), "\r\n "); len(k) >= client.MinKeyLength {
+		r.key = k
+	}
 	table, err := loadTable()
 	if err != nil {
-		fmt.Fprintf(stderr, "otherlode: %v\n", err)
-		return 1
+		return r.fail(client.Error{Message: err.Error(), Exit: client.ExitFailure})
 	}
-	usage := usageText(table)
 	if len(args) == 0 {
-		return write(stdout, usage)
+		return r.print(usageText(table))
 	}
-	var text string
+	var out string
 	switch args[0] {
 	case "help":
+		if len(args) == 3 && isHelpFlag(args[2]) {
+			args = args[:2]
+		}
 		if len(args) > 2 {
-			fmt.Fprintf(stderr, "otherlode: unexpected argument %q\n\n%s", args[2], usage)
-			return 2
+			return r.usageError(text.Echo("unexpected argument", args[2]), helpHint)
 		}
 		if len(args) == 2 && !slices.Contains(reservedWords, args[1]) {
 			c, ok := table.Lookup(args[1])
 			if !ok {
-				fmt.Fprintf(stderr, "otherlode: unknown command %q\n\n%s", args[1], usage)
-				return 2
+				return r.usageError(text.Echo("unknown command", args[1]), helpHint)
 			}
-			return write(stdout, c.Help())
+			return r.print(c.Help())
 		}
-		return write(stdout, usage)
-	case "-h", "--help", "-help":
-		text = usage
-	case "version", "--version", "-v":
-		text = "otherlode " + version + "\n"
+		return r.print(usageText(table))
+	case "-h", "--help":
+		out = usageText(table)
+	case "version", "--version":
+		out = "otherlode " + version + "\n"
+		if args[0] == "version" && len(args) == 2 && isHelpFlag(args[1]) {
+			return r.print(usageText(table))
+		}
 	default:
+		if strings.HasPrefix(args[0], "-") {
+			return r.usageError(text.EchoFlag("the flag", args[0])+" comes before the command; flags go after the command", helpHint)
+		}
 		c, ok := table.Lookup(args[0])
 		if !ok {
-			fmt.Fprintf(stderr, "otherlode: unknown command %q\n\n%s", args[0], usage)
-			return 2
+			return r.usageError(text.Echo("unknown command", args[0]), helpHint)
 		}
-		return runCommand(c, args[1:], stdout, stderr)
+		return runCommand(ctx, env, r, c, args[1:])
 	}
 	if len(args) > 1 {
-		fmt.Fprintf(stderr, "otherlode: unexpected argument %q\n\n%s", args[1], usage)
-		return 2
+		return r.usageError(text.Echo("unexpected argument", args[1]), helpHint)
 	}
-	return write(stdout, text)
+	return r.print(out)
 }
 
-func runCommand(c *commands.Command, args []string, stdout, stderr io.Writer) int {
-	_, err := c.Parse(args)
+func isHelpFlag(a string) bool { return a == "-h" || a == "--help" }
+
+func jsonRequested(args []string) bool {
+	on := false
+	for _, a := range args {
+		switch a {
+		case "--json", "--json=true":
+			on = true
+		case "--json=false":
+			on = false
+		}
+	}
+	return on
+}
+
+func runCommand(ctx context.Context, env environment, r *reporter, c *commands.Command, args []string) int {
+	req, err := c.Parse(args)
 	switch {
 	case errors.Is(err, commands.ErrHelp):
-		return write(stdout, c.Help())
+		return r.print(c.Help())
 	case err != nil:
-		fmt.Fprintf(stderr, "otherlode: %s: %v\n", c.Name, err)
-		return 2
+		return r.usageError(c.Name+": "+err.Error(), fmt.Sprintf("Run \"otherlode help %s\" for its flags.", c.Name))
 	}
-	fmt.Fprintf(stderr, "otherlode: %s needs the HTTP client, which is not built yet\n", c.Name)
-	return 1
-}
-
-func write(w io.Writer, text string) int {
-	if _, err := io.WriteString(w, text); err != nil {
-		return 1
+	g := req.Globals()
+	r.json = g.JSON
+	if g.KeyStdin && env.stdinTTY {
+		return r.fail(client.Error{Message: "--key-stdin reads the key from a pipe, and stdin is a terminal; pipe the key in", Exit: client.ExitUsage})
 	}
-	return 0
+	raw := env.getenv("OTHERLODE_SERVER_URL")
+	if raw == "" {
+		raw = client.DefaultServer
+	}
+	base, err := client.ParseServer(raw)
+	if err != nil {
+		return r.fail(client.Error{Message: err.Error(), Exit: client.ExitUsage})
+	}
+	key, err := client.ReadKeyContext(ctx, env.getenv(client.KeyEnv), env.stdin, g.KeyStdin)
+	if errors.Is(err, context.Canceled) {
+		return r.interrupted(ctx)
+	}
+	if err != nil {
+		r.key = ""
+		return r.fail(client.Error{Message: err.Error(), Exit: client.ExitUsage})
+	}
+	r.key = key
+	cl := client.New(base, key, "otherlode-cli/"+version)
+	cl.KeySource = client.KeyEnv
+	if g.KeyStdin {
+		cl.KeySource = client.KeyStdin
+	}
+	cl.Log = io.Discard
+	if !g.JSON {
+		cl.Log = r.stderr
+	}
+	if env.now != nil {
+		cl.Now = env.now
+	}
+	if env.sleep != nil {
+		cl.Sleep = env.sleep
+	}
+	body, rerr := cl.Get(ctx, req.PathAndQuery(), g.Wait)
+	if rerr != nil {
+		if rerr.Exit == client.ExitInterrupted {
+			return r.interrupted(ctx)
+		}
+		return r.fail(*rerr)
+	}
+	if env.fetched != nil {
+		env.fetched()
+	}
+	if ctx.Err() != nil {
+		return r.interrupted(ctx)
+	}
+	if _, err := r.stdout.Write(append(body, '\n')); err != nil {
+		return r.cannotWrite(err)
+	}
+	return client.ExitOK
 }

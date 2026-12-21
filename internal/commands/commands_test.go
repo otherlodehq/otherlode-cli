@@ -89,6 +89,16 @@ func TestEveryBaseOperationHasACommand(t *testing.T) {
 	}
 }
 
+func TestLookupReadsAnUnderscoreAsAHyphen(t *testing.T) {
+	table := load(t)
+	want, _ := table.Lookup("list-never-hit")
+	for _, name := range []string{"list_never_hit", "list-never_hit", "list_never-hit"} {
+		if got, ok := table.Lookup(name); !ok || got != want {
+			t.Errorf("Lookup(%q) = %v, %v", name, got, ok)
+		}
+	}
+}
+
 func TestLookupRefusesWhatIsNotACommand(t *testing.T) {
 	table := load(t)
 	for _, name := range []string{"", "version", "help", "list_never_hit_in_namespace", "list-never-hit-in-namespace", "List-Never-Hit", "nope"} {
@@ -126,7 +136,10 @@ func TestPathAndQuery(t *testing.T) {
 		{"budget at its lower bound", "get-graph-closure", []string{"--service", "s", "--budget", "1", "--limit", "5000"}, "/api/v1/services/s/graph-closure?budget=1&limit=5000"},
 		{"enum value", "list-never-hit", []string{"--service", "s", "--kind", "branch", "--routine=include"}, "/api/v1/services/s/never-hit?kind=branch&limit=50&routine=include"},
 		{"query value is encoded", "list-never-hit", []string{"--service", "s", "--class-prefix", "a b&c=d"}, "/api/v1/services/s/never-hit?class_prefix=a+b%26c%3Dd&limit=50"},
-		{"empty string value", "list-never-hit", []string{"--service", "s", "--environment", ""}, "/api/v1/services/s/never-hit?environment=&limit=50"},
+		{"underscore in a flag name", "list-never-hit", []string{"--service", "s", "--class_prefix", "x"}, "/api/v1/services/s/never-hit?class_prefix=x&limit=50"},
+		{"underscore in a flag name with a value", "list-never-hit", []string{"--service", "s", "--class_prefix=x", "--active_within_days", "3"}, "/api/v1/services/s/never-hit?active_within_days=3&class_prefix=x&limit=50"},
+		{"underscore in a global flag", "list-never-hit", []string{"--service", "s", "--key_stdin"}, "/api/v1/services/s/never-hit?limit=50"},
+		{"integer after a dash that is in range", "list-never-hit", []string{"--service", "s", "--limit", "+5"}, "/api/v1/services/s/never-hit?limit=5"},
 		{"flags in any order", "list-never-hit", []string{"--version", "1", "--service", "s", "--environment", "prod"}, "/api/v1/services/s/never-hit?environment=prod&limit=50&version=1"},
 		{"no limit parameter", "whoami", nil, "/api/v1/me"},
 		{"no service", "list-services", []string{"--include", "findings"}, "/api/v1/services?include=findings"},
@@ -176,10 +189,9 @@ func TestRefusals(t *testing.T) {
 		{"missing service", "list-never-hit", nil, "--service"},
 		{"service dot dot", "list-never-hit", []string{"--service", ".."}, "--service"},
 		{"service dot", "list-never-hit", []string{"--service", "."}, "--service"},
-		{"empty service", "list-never-hit", []string{"--service", ""}, "--service"},
+		{"empty service", "list-never-hit", []string{"--service", ""}, "--service cannot be empty"},
 		{"namespace dot dot", "list-never-hit", []string{"--service", "s", "--namespace", ".."}, "--namespace"},
 		{"namespace dot", "list-never-hit", []string{"--service", "s", "--namespace", "."}, "--namespace"},
-		{"empty namespace", "list-never-hit", []string{"--service", "s", "--namespace="}, "--namespace"},
 		{"limit below minimum", "list-never-hit", []string{"--service", "s", "--limit", "0"}, "--limit"},
 		{"limit above maximum", "list-never-hit", []string{"--service", "s", "--limit", "5001"}, "--limit"},
 		{"negative offset", "list-never-hit", []string{"--service", "s", "--offset", "-1"}, "--offset"},
@@ -198,16 +210,39 @@ func TestRefusals(t *testing.T) {
 		{"help with a value", "list-never-hit", []string{"--service", "s", "--help=yes"}, "--help takes no value"},
 		{"unknown flag", "list-never-hit", []string{"--service", "s", "--nope", "x"}, "--nope"},
 		{"unknown flag with value", "list-never-hit", []string{"--service", "s", "--nope=x"}, "--nope"},
-		{"snake case flag", "list-never-hit", []string{"--service", "s", "--class_prefix", "x"}, "--class_prefix"},
+		{"empty environment", "list-never-hit", []string{"--service", "s", "--environment", ""}, "--environment cannot be empty"},
+		{"blank environment", "list-never-hit", []string{"--service", "s", "--environment=  \t"}, "--environment cannot be empty"},
+		{"blank class prefix", "list-never-hit", []string{"--service", "s", "--class-prefix", "\u00a0\u2003"}, "--class-prefix cannot be empty"},
+		{"blank service", "list-never-hit", []string{"--service", "  "}, "--service cannot be empty"},
+		{"empty array item", "get-graph-closure", []string{"--service", "s", "--root", ""}, "--root cannot be empty"},
+		{"blank array item after a good one", "get-graph-closure", []string{"--service", "s", "--root", "a", "--root", " "}, "--root cannot be empty"},
+		{"blank namespace says to leave the flag out", "list-never-hit", []string{"--service", "s", "--namespace", " "}, "leave the flag out for a service with no namespace"},
+		{"empty namespace says to leave the flag out", "list-never-hit", []string{"--service", "s", "--namespace="}, "leave the flag out for a service with no namespace"},
+		{"invalid UTF-8 in the service", "list-never-hit", []string{"--service", "a\xffb"}, "--service holds bytes that are not valid UTF-8"},
+		{"invalid UTF-8 in a query flag", "list-never-hit", []string{"--service", "s", "--class-prefix=\xc3("}, "--class-prefix holds bytes that are not valid UTF-8"},
+		{"invalid UTF-8 in the namespace", "list-never-hit", []string{"--service", "s", "--namespace", "\xff"}, "--namespace holds bytes that are not valid UTF-8"},
+		{"invalid UTF-8 in an array item", "get-graph-closure", []string{"--service", "s", "--root", "\xff"}, "--root holds bytes that are not valid UTF-8"},
+		{"bare boolean then false", "list-probes", []string{"--service", "s", "--routed", "false"}, "write --routed=false"},
+		{"bare boolean then true", "list-probes", []string{"--service", "s", "--routed", "true"}, "write --routed=true"},
+		{"global boolean then false", "list-probes", []string{"--service", "s", "--wait", "false"}, "write --wait=false"},
+		{"underscore flag given twice", "list-never-hit", []string{"--service", "s", "--class-prefix", "a", "--class_prefix", "b"}, "--class-prefix is given twice"},
 		{"namespace on a command without a service", "whoami", []string{"--namespace", "n"}, "--namespace"},
 		{"service on a command without a service", "list-services", []string{"--service", "s"}, "--service"},
 		{"positional argument", "list-never-hit", []string{"--service", "s", "extra"}, `"extra"`},
 		{"positional before flags", "list-never-hit", []string{"extra", "--service", "s"}, `"extra"`},
 		{"single dash flag", "list-never-hit", []string{"--service", "s", "-limit", "5"}, `"-limit"`},
 		{"double dash", "list-never-hit", []string{"--service", "s", "--"}, `"--"`},
-		{"separate value that starts with a dash", "list-never-hit", []string{"--service", "--namespace", "x"}, "--service=--namespace"},
-		{"negative number as a separate value", "list-never-hit", []string{"--service", "s", "--offset", "-1"}, "--offset=-1"},
-		{"dash value after other flags", "list-never-hit", []string{"--service", "s", "--limit", "1", "--class-prefix", "-x"}, "--class-prefix=-x"},
+		{"separate value that starts with a dash", "list-never-hit", []string{"--service", "--namespace", "x"}, "--service=<value>"},
+		{"negative number as a separate value", "list-never-hit", []string{"--service", "s", "--offset", "-1"}, "--offset must be a whole number of at least 0"},
+		{"negative number below the limit minimum", "list-never-hit", []string{"--service", "s", "--limit", "-5"}, "--limit must be a whole number from 1 to 5000"},
+		{"dash value that is not a number", "list-never-hit", []string{"--service", "s", "--limit", "-x"}, "--limit must be a whole number from 1 to 5000"},
+		{"another flag as the integer value", "list-never-hit", []string{"--service", "s", "--limit", "--wait"}, "--limit must be a whole number from 1 to 5000"},
+		{"offset dash letter", "list-never-hit", []string{"--service", "s", "--offset", "-x"}, "--offset must be a whole number of at least 0"},
+		{"help as the value of a string flag", "list-never-hit", []string{"--service", "-h"}, "--service needs a value"},
+		{"long help as the value of a string flag", "list-never-hit", []string{"--service", "--help"}, "--service needs a value"},
+		{"help as the value of an integer flag", "list-never-hit", []string{"--service", "s", "--limit", "-h"}, "--limit must be a whole number from 1 to 5000"},
+		{"help as the value after an underscore name", "list-never-hit", []string{"--service", "s", "--class_prefix", "-h"}, "--class-prefix needs a value"},
+		{"dash value after other flags", "list-never-hit", []string{"--service", "s", "--limit", "1", "--class-prefix", "-x"}, "--class-prefix=<value>"},
 		{"flag without a value", "list-never-hit", []string{"--service"}, "--service"},
 		{"flag given twice", "list-never-hit", []string{"--service", "s", "--limit", "1", "--limit", "2"}, "--limit"},
 		{"service given twice", "list-never-hit", []string{"--service", "s", "--service", "t"}, "--service"},
@@ -229,18 +264,87 @@ func TestRefusals(t *testing.T) {
 }
 
 func TestHelpFlag(t *testing.T) {
-	for _, args := range [][]string{{"--help"}, {"-h"}, {"-help"}, {"--service", "s", "--help"}} {
+	for _, args := range [][]string{{"--help"}, {"-h"}, {"--service", "s", "--help"}} {
 		if _, err := parseArgs(t, "list-never-hit", args...); !errors.Is(err, ErrHelp) {
 			t.Errorf("%v: err = %v, want ErrHelp", args, err)
 		}
 	}
-	for _, args := range [][]string{{"--limit", "0", "--help"}, {"--bogus", "-h"}, {"--service", "--help"}, {"--help", "extra"}} {
+	for _, args := range [][]string{{"--limit", "0", "--help"}, {"--bogus", "-h"}, {"--help", "extra"}, {"--routed", "-h"}, {"--service=x", "-h"}, {"--service", "s", "-h"}, {"--wait", "--help"}} {
 		if _, err := parseArgs(t, "list-never-hit", args...); !errors.Is(err, ErrHelp) {
 			t.Errorf("%v: err = %v, want ErrHelp", args, err)
 		}
 	}
 	if _, err := parseArgs(t, "list-never-hit", "--class-prefix=--help", "--service", "s"); errors.Is(err, ErrHelp) {
 		t.Error("a value joined with = was read as the help flag")
+	}
+}
+
+func TestHelpTokenAsAValueIsNotHelp(t *testing.T) {
+	for _, args := range [][]string{{"--service", "-h"}, {"--service", "--help"}, {"--service", "s", "--class-prefix", "-h"}} {
+		if _, err := parseArgs(t, "list-never-hit", args...); err == nil || errors.Is(err, ErrHelp) {
+			t.Errorf("%v: err = %v", args, err)
+		}
+	}
+}
+
+func TestUsageErrorsNeverEchoAValue(t *testing.T) {
+	const secret = "s3cr=et/abc==0123456789abcdefghijkl"
+	for _, args := range [][]string{
+		{"--service", "s", "--limit=" + secret}, {"--service", "s", "--limit", secret}, {"--service", "s", "--kind", secret},
+		{"--service", "s", "--routed=" + secret}, {"--key-stdin=" + secret}, {"--wait=" + secret}, {"--json", secret},
+		{"--" + secret}, {secret}, {"--service", "s", "--" + secret + "=1"}, {"--service", "s", "--nope=otl_abcdef=ghijkl"},
+		{"--service", "s", "Bearer otl_x"}, {"--service", "s", "--limit", "\xff"}, {"--service=\xff"}, {"--service", "s", "--routine", "\x1b[31m"},
+	} {
+		_, err := parseArgs(t, "list-never-hit", args...)
+		if err == nil {
+			t.Errorf("%q: accepted", args)
+			continue
+		}
+		for i := 0; i+8 <= len(secret); i++ {
+			if strings.Contains(strings.ToLower(err.Error()), strings.ToLower(secret[i:i+8])) {
+				t.Errorf("%q: %q echoes %q", args, err, secret[i:i+8])
+			}
+		}
+		if strings.Contains(err.Error(), "otl_") || strings.ContainsAny(err.Error(), "\x1b") || strings.Contains(err.Error(), string([]byte{0xff})) {
+			t.Errorf("%q: %q", args, err)
+		}
+	}
+	for args, want := range map[string]string{
+		"--nope=x":         `unknown flag "--nope"`,
+		"--nope=" + secret: `unknown flag`,
+		secret:             `unexpected argument`,
+		"extra":            `unexpected argument "extra"`,
+	} {
+		_, err := parseArgs(t, "list-never-hit", "--service", "s", args)
+		if err == nil || err.Error() != want {
+			t.Errorf("%q: err = %v, want %q", args, err, want)
+		}
+	}
+}
+
+func TestEnvironmentHelpDoesNotPromiseThatBlankMeansEveryEnvironment(t *testing.T) {
+	for _, c := range load(t).Commands() {
+		if strings.Contains(c.Help(), "Blank means") {
+			t.Errorf("%s help says blank is allowed:\n%s", c.Name, c.Help())
+		}
+	}
+	c, _ := load(t).Lookup("list-never-hit")
+	if !strings.Contains(c.Help(), "none selects the runs that named none.") {
+		t.Errorf("the rest of the description is gone:\n%s", c.Help())
+	}
+}
+
+func TestSingleDashHelpIsNotHelp(t *testing.T) {
+	if _, err := parseArgs(t, "list-never-hit", "-help"); err == nil || errors.Is(err, ErrHelp) || !strings.Contains(err.Error(), `"-help"`) {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestHelpHasNoAlsoWrittenLine(t *testing.T) {
+	for _, c := range load(t).Commands() {
+		if strings.Contains(c.Help(), "Also written") {
+			t.Errorf("%s help holds an alias:\n%s", c.Name, c.Help())
+		}
 	}
 }
 
@@ -258,7 +362,7 @@ func TestCommandHelpNamesEveryFlag(t *testing.T) {
 			want = append(want, "--service", "--namespace")
 		}
 		for _, p := range op.Params {
-			want = append(want, "--"+strings.ReplaceAll(p.Name, "_", "-"), p.Description)
+			want = append(want, "--"+strings.ReplaceAll(p.Name, "_", "-"), strings.ReplaceAll(p.Description, " Blank means every environment.", ""))
 		}
 		for _, w := range want {
 			if !strings.Contains(help, w) {
@@ -271,7 +375,7 @@ func TestCommandHelpNamesEveryFlag(t *testing.T) {
 func TestCommandHelpStatesLimitsAndDefaults(t *testing.T) {
 	c, _ := load(t).Lookup("list-stale-hit")
 	help := c.Help()
-	for _, w := range []string{"list_stale_hit", "One of: method, branch.", "Default: 30.", "Default: 50.", "Minimum 1, maximum 5000."} {
+	for _, w := range []string{"One of: method, branch.", "Default: 30.", "Default: 50.", "Minimum 1, maximum 5000."} {
 		if !strings.Contains(help, w) {
 			t.Errorf("help lacks %q\n%s", w, help)
 		}
@@ -504,5 +608,130 @@ func TestSentDefaultOutsideTheRangeIsRefused(t *testing.T) {
 	op := contract.Operation{ID: "fix_op", Path: "/fix", Params: []contract.Param{{Name: "limit", Type: contract.Integer, Max: &twoHundred}}}
 	if _, err := build([]contract.Operation{op}); err != nil {
 		t.Error(err)
+	}
+}
+
+func TestOutOfRangeNotANumberAndDashValuesShareOneWordingThatEchoesNothing(t *testing.T) {
+	for _, tt := range []struct {
+		flag, want string
+		values     []string
+	}{
+		{"--limit", "--limit must be a whole number from 1 to 5000", []string{"0", "5001", "99999", "-5", "abc", "-x", "--wait", "-h", "99999999999999999999", "1.5"}},
+		{"--offset", "--offset must be a whole number of at least 0", []string{"-1", "x", "-x", "--help"}},
+	} {
+		for _, v := range tt.values {
+			for _, args := range [][]string{{tt.flag, v}, {tt.flag + "=" + v}} {
+				_, err := parseArgs(t, "list-never-hit", append([]string{"--service", "s"}, args...)...)
+				if err == nil || err.Error() != tt.want {
+					t.Errorf("%v: err = %v, want %q", args, err, tt.want)
+				}
+			}
+		}
+	}
+	two := int64(2)
+	for name, p := range map[string]contract.Param{
+		"maximum only": {Name: "n", Type: contract.Integer, Max: &two},
+		"no range":     {Name: "n", Type: contract.Integer},
+	} {
+		op := contract.Operation{ID: "fix_op", Path: "/fix", Params: []contract.Param{p}}
+		c, _ := fixtureTable(t, op).Lookup("fix-op")
+		want := "--n must be a whole number"
+		if p.Max != nil {
+			want += " of at most 2"
+		}
+		if _, err := c.Parse([]string{"--n=x"}); err == nil || err.Error() != want {
+			t.Errorf("%s: err = %v, want %q", name, err, want)
+		}
+	}
+}
+
+func TestGlobalFlagsAreParsedAlongsideTheCommandsFlags(t *testing.T) {
+	for _, name := range []string{"whoami", "list-never-hit", "list-services"} {
+		args := []string{"--json", "--key-stdin", "--wait"}
+		if name == "list-never-hit" {
+			args = append(args, "--service", "s")
+		}
+		r, err := parseArgs(t, name, args...)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if got := r.Globals(); got != (Globals{JSON: true, KeyStdin: true, Wait: true}) {
+			t.Errorf("%s: globals = %+v", name, got)
+		}
+		if strings.Contains(r.PathAndQuery(), "json") || strings.Contains(r.PathAndQuery(), "wait") {
+			t.Errorf("%s: a global flag reached the query: %s", name, r.PathAndQuery())
+		}
+	}
+	r, err := parseArgs(t, "whoami")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Globals(); got != (Globals{}) {
+		t.Errorf("globals = %+v, want none set", got)
+	}
+}
+
+func TestGlobalFlagsTakeBooleanValues(t *testing.T) {
+	r, err := parseArgs(t, "whoami", "--json=false", "--wait=true")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Globals(); got != (Globals{Wait: true}) {
+		t.Errorf("globals = %+v", got)
+	}
+	for _, args := range [][]string{{"--json=maybe"}, {"--wait", "--wait"}, {"--key-stdin=1"}} {
+		if _, err := parseArgs(t, "whoami", args...); err == nil {
+			t.Errorf("%v: accepted", args)
+		}
+	}
+}
+
+func TestHelpListsGlobalFlagsInTheirOwnSection(t *testing.T) {
+	c, _ := load(t).Lookup("list-never-hit")
+	help := c.Help()
+	i := strings.Index(help, "\nGlobal flags:\n")
+	if i < 0 {
+		t.Fatalf("help has no global flags section\n%s", help)
+	}
+	own, global := help[:i], help[i:]
+	for _, w := range []string{"--json", "--key-stdin", "--wait"} {
+		if strings.Contains(own, w) || !strings.Contains(global, w) {
+			t.Errorf("%s is not only in the global section\n%s", w, help)
+		}
+	}
+	if !strings.Contains(own, "--service") || !strings.Contains(global, "--help") {
+		t.Errorf("help = %s", help)
+	}
+}
+
+func TestValueErrorsStateWhatIsNeeded(t *testing.T) {
+	for _, args := range [][]string{{"--limit", "abc"}, {"--kind", "bogus"}, {"--limit", "0"}, {"--json=maybe"}} {
+		_, err := parseArgs(t, "list-never-hit", append([]string{"--service", "s"}, args...)...)
+		if err == nil || strings.Contains(err.Error(), ", not ") {
+			t.Errorf("%v: err = %v", args, err)
+		}
+	}
+	for args, want := range map[string]string{
+		"--limit=abc":   "--limit must be a whole number from 1 to 5000",
+		"--json=maybe":  "--json needs true or false",
+		"--routine=zzz": "--routine must be one of exclude, include",
+	} {
+		_, err := parseArgs(t, "list-never-hit", "--service", "s", args)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: err = %v, want %q", args, err, want)
+		}
+	}
+	if _, err := parseArgs(t, "list-probes", "--service", "s", "--routed=maybe"); err == nil || !strings.Contains(err.Error(), "--routed needs true or false") {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestGlobalFlagHelpStatesTheWaitLimitAndTheJSONStreams(t *testing.T) {
+	c, _ := load(t).Lookup("whoami")
+	help := c.Help()
+	for _, w := range []string{"for up to 10 minutes in total", "one JSON object on stderr", "no wait lines"} {
+		if !strings.Contains(help, w) {
+			t.Errorf("help lacks %q\n%s", w, help)
+		}
 	}
 }

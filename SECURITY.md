@@ -17,7 +17,8 @@ Include these in your report:
 
 ## Scope
 
-The CLI runs on your machine and makes no network request. Everything in
+The CLI runs on your machine. It sends read-only GET requests with a read key
+to the server you configure, and makes no other network request. Everything in
 this repository is in scope.
 
 Problems in the agent belong in the

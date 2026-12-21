@@ -12,12 +12,18 @@ get-graph-closure
   --search string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 get-report
   --service string required
   --namespace string
   --environment string
   --version string
   --active-within-days integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-absent-references
   --service string required
   --namespace string
@@ -26,6 +32,9 @@ list-absent-references
   --active-within-days integer
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-call-edges
   --service string required
   --namespace string
@@ -35,6 +44,9 @@ list-call-edges
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-class-call-edges
   --service string required
   --namespace string
@@ -44,6 +56,9 @@ list-class-call-edges
   --class string required
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-classes
   --service string required
   --namespace string
@@ -55,6 +70,9 @@ list-classes
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-dependencies
   --service string required
   --namespace string
@@ -65,6 +83,9 @@ list-dependencies
   --known-for-days integer
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-endpoints
   --service string required
   --namespace string
@@ -80,6 +101,9 @@ list-endpoints
   --known-for-days integer
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-failed-to-initialize
   --service string required
   --namespace string
@@ -89,6 +113,9 @@ list-failed-to-initialize
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-failed-to-load
   --service string required
   --namespace string
@@ -98,6 +125,9 @@ list-failed-to-load
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-graph-roots
   --service string required
   --namespace string
@@ -109,12 +139,18 @@ list-graph-roots
   --search string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-instances
   --service string required
   --namespace string
   --environment string
   --version string
   --active-within-days integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-method-call-edges
   --service string required
   --namespace string
@@ -126,6 +162,9 @@ list-method-call-edges
   --method-descriptor string required
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-never-hit
   --service string required
   --namespace string
@@ -138,6 +177,9 @@ list-never-hit
   --known-for-days integer
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-never-initialized
   --service string required
   --namespace string
@@ -148,6 +190,9 @@ list-never-initialized
   --known-for-days integer
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-never-instantiated
   --service string required
   --namespace string
@@ -158,6 +203,9 @@ list-never-instantiated
   --known-for-days integer
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-never-loaded
   --service string required
   --namespace string
@@ -167,6 +215,9 @@ list-never-loaded
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-optional-parameters
   --service string required
   --namespace string
@@ -177,6 +228,9 @@ list-optional-parameters
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-probes
   --service string required
   --namespace string
@@ -191,6 +245,9 @@ list-probes
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-removed
   --service string required
   --namespace string
@@ -200,8 +257,14 @@ list-removed
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-services
   --include string enum=findings
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-stale-hit
   --service string required
   --namespace string
@@ -214,6 +277,9 @@ list-stale-hit
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-unclassified
   --service string required
   --namespace string
@@ -223,6 +289,9 @@ list-unclassified
   --class-prefix string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 list-unreached-clusters
   --service string required
   --namespace string
@@ -233,4 +302,10 @@ list-unreached-clusters
   --known-for-days integer
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
 whoami
+  --json boolean
+  --key-stdin boolean
+  --wait boolean

@@ -32,7 +32,17 @@ const (
 	query role = iota
 	service
 	namespace
+	global
 )
+
+var globalFlags = []contract.Param{
+	{Name: "json", Type: contract.Boolean, Description: "Print an error as one JSON object on stderr, and print no wait lines."},
+	{Name: "key-stdin", Type: contract.Boolean, Description: "Read the read key from the first line of stdin and ignore OTHERLODE_READ_KEY."},
+	{Name: "wait", Type: contract.Boolean, Description: "Retry after the server's Retry-After, for up to 10 minutes in total, when it answers 202, 429 or 503."},
+}
+
+// Globals are the flags every command takes.
+type Globals struct{ JSON, KeyStdin, Wait bool }
 
 type flagSpec struct {
 	name        string
@@ -73,12 +83,10 @@ func build(ops []contract.Operation) (*Table, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", op.ID, err)
 		}
-		for _, name := range slices.Compact([]string{c.Name, op.ID}) {
-			if _, dup := t.byName[name]; dup || name == "version" || name == "help" {
-				return nil, fmt.Errorf("the name %s is taken", name)
-			}
-			t.byName[name] = c
+		if _, dup := t.byName[c.Name]; dup || c.Name == "version" || c.Name == "help" {
+			return nil, fmt.Errorf("the name %s is taken", c.Name)
 		}
+		t.byName[c.Name] = c
 		t.cmds = append(t.cmds, c)
 	}
 	slices.SortFunc(t.cmds, func(a, b *Command) int { return strings.Compare(a.Name, b.Name) })
@@ -113,6 +121,7 @@ func newCommand(op contract.Operation) (*Command, error) {
 		if slices.Contains(reservedFlags, name) {
 			return nil, fmt.Errorf("the parameter %s clashes with the reserved flag --%s", p.Name, name)
 		}
+		p.Description = strings.ReplaceAll(p.Description, " Blank means every environment.", "")
 		f := &flagSpec{name: name, param: p}
 		if d, ok := sentDefaults[p.Name]; ok && p.Type == contract.Integer {
 			n, _ := strconv.ParseInt(d, 10, 64)
@@ -125,12 +134,18 @@ func newCommand(op contract.Operation) (*Command, error) {
 			return nil, err
 		}
 	}
+	for _, p := range globalFlags {
+		if err := add(&flagSpec{name: p.Name, role: global, param: p}); err != nil {
+			return nil, err
+		}
+	}
 	return c, nil
 }
 
-// Lookup returns the command with this kebab-case name or this operation ID.
+// Lookup returns the command with this kebab-case name. An underscore in the
+// name reads as a hyphen.
 func (t *Table) Lookup(name string) (*Command, bool) {
-	c, ok := t.byName[name]
+	c, ok := t.byName[strings.ReplaceAll(name, "_", "-")]
 	return c, ok
 }
 
@@ -147,39 +162,52 @@ type Request struct {
 	namespace string
 	hasNS     bool
 	query     url.Values
+	globals   Globals
 }
+
+// Globals returns the global flags the arguments set.
+func (r *Request) Globals() Globals { return r.globals }
 
 // Parse reads the command's flags from args. It returns ErrHelp when args
 // ask for help. Any other error is a usage error.
 func (c *Command) Parse(args []string) (*Request, error) {
 	r := &Request{cmd: c, query: url.Values{}}
-	if slices.Contains(args, "--help") || slices.Contains(args, "-h") || slices.Contains(args, "-help") {
+	if c.helpRequested(args) {
 		return nil, ErrHelp
 	}
 	seen := map[string]bool{}
+	bare := ""
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if !strings.HasPrefix(a, "--") || a == "--" {
-			return nil, fmt.Errorf("unexpected argument %q", a)
+			if (a == "true" || a == "false") && bare != "" {
+				return nil, fmt.Errorf("%s; write --%s=%s", text.Echo("unexpected argument", a), bare, a)
+			}
+			return nil, errors.New(text.Echo("unexpected argument", a))
 		}
+		bare = ""
 		name, val, hasVal := strings.Cut(a[2:], "=")
 		if name == "help" && hasVal {
 			return nil, errors.New("--help takes no value")
 		}
-		f := c.byArg[name]
+		f := c.byArg[strings.ReplaceAll(name, "_", "-")]
 		if f == nil {
-			return nil, fmt.Errorf("unknown flag %q", "--"+name)
+			return nil, errors.New(text.EchoFlag("unknown flag", a))
 		}
+		name = f.name
 		switch {
 		case f.param.Type == contract.Boolean && !hasVal:
-			val = "true"
+			val, bare = "true", name
 		case !hasVal:
 			if i++; i == len(args) {
 				return nil, fmt.Errorf("--%s needs a value", name)
 			}
 			val = args[i]
-			if strings.HasPrefix(val, "-") {
-				return nil, fmt.Errorf("--%s needs a value, and %q starts with a dash; to give it, write %q", name, val, "--"+name+"="+val)
+			if _, numeric := strconv.ParseInt(val, 10, 64); strings.HasPrefix(val, "-") && numeric != nil {
+				if f.param.Type == contract.Integer {
+					return nil, wholeNumberError(f)
+				}
+				return nil, fmt.Errorf("--%s needs a value that does not start with a dash; to give one, write --%s=<value>", name, name)
 			}
 		}
 		if seen[name] && f.param.Type != contract.Array {
@@ -201,11 +229,53 @@ func (c *Command) Parse(args []string) (*Request, error) {
 	return r, nil
 }
 
+func (c *Command) helpRequested(args []string) bool {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if a == "-h" || a == "--help" {
+			return true
+		}
+		if strings.HasPrefix(a, "--") && !strings.Contains(a, "=") {
+			if f := c.byArg[strings.ReplaceAll(a[2:], "_", "-")]; f != nil && f.param.Type != contract.Boolean {
+				i++
+			}
+		}
+	}
+	return false
+}
+
 func (r *Request) set(f *flagSpec, val string) error {
 	p := f.param
 	switch f.role {
+	case global:
+		if val != "true" && val != "false" {
+			return fmt.Errorf("--%s needs true or false", f.name)
+		}
+		on := val == "true"
+		switch f.name {
+		case "json":
+			r.globals.JSON = on
+		case "key-stdin":
+			r.globals.KeyStdin = on
+		case "wait":
+			r.globals.Wait = on
+		}
+		return nil
+	}
+	if p.Type == contract.String || p.Type == contract.Array {
+		if !utf8.ValidString(val) {
+			return fmt.Errorf("--%s holds bytes that are not valid UTF-8", f.name)
+		}
+		if strings.TrimSpace(val) == "" {
+			if f.role == namespace {
+				return errors.New("--namespace cannot be empty; leave the flag out for a service with no namespace")
+			}
+			return fmt.Errorf("--%s cannot be empty", f.name)
+		}
+	}
+	switch f.role {
 	case service, namespace:
-		if val == "" || val == "." || val == ".." {
+		if val == "." || val == ".." {
 			return fmt.Errorf("--%s cannot be %q", f.name, val)
 		}
 		if f.role == service {
@@ -219,18 +289,15 @@ func (r *Request) set(f *flagSpec, val string) error {
 	case contract.Integer:
 		n, err := strconv.ParseInt(val, 10, 64)
 		if err != nil {
-			return fmt.Errorf("--%s needs a whole number, not %q", f.name, val)
+			return wholeNumberError(f)
 		}
-		if p.Min != nil && n < *p.Min {
-			return fmt.Errorf("--%s is %d, below the minimum %d", f.name, n, *p.Min)
-		}
-		if p.Max != nil && n > *p.Max {
-			return fmt.Errorf("--%s is %d, above the maximum %d", f.name, n, *p.Max)
+		if p.Min != nil && n < *p.Min || p.Max != nil && n > *p.Max {
+			return wholeNumberError(f)
 		}
 		val = strconv.FormatInt(n, 10)
 	case contract.Boolean:
 		if val != "true" && val != "false" {
-			return fmt.Errorf("--%s needs true or false, not %q", f.name, val)
+			return fmt.Errorf("--%s needs true or false", f.name)
 		}
 	case contract.Array:
 		if p.MaxItems != nil && int64(len(r.query[p.Name])) >= *p.MaxItems {
@@ -242,7 +309,7 @@ func (r *Request) set(f *flagSpec, val string) error {
 		for i, e := range p.Enum {
 			enum[i] = clean(e)
 		}
-		return fmt.Errorf("--%s is %q, not one of %s", f.name, val, strings.Join(enum, ", "))
+		return fmt.Errorf("--%s must be one of %s", f.name, strings.Join(enum, ", "))
 	}
 	if p.Type == contract.Array {
 		r.query.Add(p.Name, val)
@@ -254,8 +321,7 @@ func (r *Request) set(f *flagSpec, val string) error {
 
 // PathAndQuery returns the request path and query, starting at /api/v1. The
 // query holds only the flags that were set and the sent defaults, limit and
-// budget. The path
-// escapes the service and the namespace.
+// budget. The path escapes the service and the namespace.
 func (r *Request) PathAndQuery() string {
 	path := r.cmd.op.Path
 	var values []string
@@ -271,6 +337,20 @@ func (r *Request) PathAndQuery() string {
 		return apiPrefix + path + "?" + q
 	}
 	return apiPrefix + path
+}
+
+func wholeNumberError(f *flagSpec) error {
+	p := f.param
+	msg := "--" + f.name + " must be a whole number"
+	switch {
+	case p.Min != nil && p.Max != nil:
+		msg += fmt.Sprintf(" from %d to %d", *p.Min, *p.Max)
+	case p.Min != nil:
+		msg += fmt.Sprintf(" of at least %d", *p.Min)
+	case p.Max != nil:
+		msg += fmt.Sprintf(" of at most %d", *p.Max)
+	}
+	return errors.New(msg)
 }
 
 func wholeNumber(n int64) *regexp.Regexp {
@@ -320,21 +400,30 @@ func (c *Command) Help() string {
 	if c.op.Description != "" {
 		b.WriteString(clean(c.op.Description) + "\n")
 	}
-	if c.op.ID != c.Name {
-		fmt.Fprintf(&b, "\nAlso written %s.\n", clean(c.op.ID))
-	}
-	rows := make([]Row, 0, len(c.flags)+1)
+	var own, shared []Row
 	for _, f := range c.flags {
-		rows = append(rows, Row{f.usage(), f.describe()})
+		if f.role == global {
+			shared = append(shared, Row{f.usage(), f.describe()})
+		} else {
+			own = append(own, Row{f.usage(), f.describe()})
+		}
 	}
-	rows = append(rows, Row{"--help", "Print this help."})
+	shared = append(shared, Row{"--help", "Print this help."})
 	width := 0
-	for _, r := range rows {
+	for _, r := range slices.Concat(own, shared) {
 		width = max(width, utf8.RuneCountInString(r.Name))
 	}
-	b.WriteString("\nFlags:\n")
-	for _, r := range rows {
-		fmt.Fprintf(&b, "  %-*s  %s\n", width, r.Name, r.Summary)
+	for _, section := range []struct {
+		title string
+		rows  []Row
+	}{{"Flags", own}, {"Global flags", shared}} {
+		if len(section.rows) == 0 {
+			continue
+		}
+		fmt.Fprintf(&b, "\n%s:\n", section.title)
+		for _, r := range section.rows {
+			fmt.Fprintf(&b, "  %-*s  %s\n", width, r.Name, r.Summary)
+		}
 	}
 	return b.String()
 }
