@@ -107,7 +107,7 @@ var (
 	placeholder = regexp.MustCompile(`\{([^}]*)\}`)
 	namePattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
-	schemaKeywords = []string{"type", "minimum", "maximum", "maxItems", "enum", "default", "items", "contentMediaType", "contentSchema"}
+	schemaKeywords = []string{"type", "minimum", "maximum", "maxItems", "minLength", "enum", "default", "items", "contentMediaType", "contentSchema"}
 	itemKeywords   = []string{"type", "contentMediaType", "contentSchema"}
 )
 
@@ -194,6 +194,9 @@ func (rp rawParam) param() (Param, error) {
 		if !slices.Contains(schemaKeywords, k) {
 			return p, fmt.Errorf("parameter %s uses the schema keyword %q", rp.Name, k)
 		}
+	}
+	if raw, ok := rp.Schema["minLength"]; ok && string(raw) != "1" {
+		return p, fmt.Errorf("parameter %s has the minLength %s", rp.Name, raw)
 	}
 	var items struct {
 		Type string `json:"type"`

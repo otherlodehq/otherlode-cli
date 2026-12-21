@@ -405,7 +405,14 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
-            "$ref": "#/components/parameters/KnownForDays"
+            "name": "known_for_days",
+            "in": "query",
+            "description": "Keep only code known for at least this many days. A request with it is read live, and a live read can answer 422, 503 or 504.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 36500
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -510,7 +517,14 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
-            "$ref": "#/components/parameters/KnownForDays"
+            "name": "known_for_days",
+            "in": "query",
+            "description": "Keep only code known for at least this many days. A request with it is read live, and a live read can answer 422, 503 or 504.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 36500
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2147,13 +2161,30 @@
             "$ref": "#/components/parameters/Environment"
           },
           {
-            "$ref": "#/components/parameters/Version"
+            "name": "version",
+            "in": "query",
+            "description": "Keep only runs that reported exactly this version. A request that names a version lists no rows, and its total is 0.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
-            "$ref": "#/components/parameters/ActiveWithinDays"
+            "name": "active_within_days",
+            "in": "query",
+            "description": "Keep only runs last seen within this many days. A request that names it lists no rows, and its total is 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 36500
+            }
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the class rows and method rows whose class name starts with this prefix. A prefix drops every endpoint and dependency row.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2224,13 +2255,30 @@
             "$ref": "#/components/parameters/Environment"
           },
           {
-            "$ref": "#/components/parameters/Version"
+            "name": "version",
+            "in": "query",
+            "description": "Keep only runs that reported exactly this version. A request that names a version lists no rows, and its total is 0.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
-            "$ref": "#/components/parameters/ActiveWithinDays"
+            "name": "active_within_days",
+            "in": "query",
+            "description": "Keep only runs last seen within this many days. A request that names it lists no rows, and its total is 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 36500
+            }
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the class rows and method rows whose class name starts with this prefix. A prefix drops every endpoint and dependency row.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2368,7 +2416,12 @@
             }
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the endpoints whose handler class name starts with this prefix. An endpoint with no known handler never matches.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/KnownForDays"
@@ -2512,7 +2565,12 @@
             }
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the endpoints whose handler class name starts with this prefix. An endpoint with no known handler never matches.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/KnownForDays"
@@ -2768,10 +2826,22 @@
             "$ref": "#/components/parameters/ActiveWithinDays"
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the clusters whose root's class name starts with this prefix.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
-            "$ref": "#/components/parameters/KnownForDays"
+            "name": "known_for_days",
+            "in": "query",
+            "description": "Keep only code known for at least this many days. A request with it is read live, and a live read can answer 422, 503 or 504.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 36500
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2848,10 +2918,22 @@
             "$ref": "#/components/parameters/ActiveWithinDays"
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the clusters whose root's class name starts with this prefix.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
-            "$ref": "#/components/parameters/KnownForDays"
+            "name": "known_for_days",
+            "in": "query",
+            "description": "Keep only code known for at least this many days. A request with it is read live, and a live read can answer 422, 503 or 504.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 36500
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2925,7 +3007,12 @@
             "$ref": "#/components/parameters/ActiveWithinDays"
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the edges whose caller's class name starts with this prefix.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -3002,7 +3089,12 @@
             "$ref": "#/components/parameters/ActiveWithinDays"
           },
           {
-            "$ref": "#/components/parameters/ClassPrefix"
+            "name": "class_prefix",
+            "in": "query",
+            "description": "Keep the edges whose caller's class name starts with this prefix.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -3081,7 +3173,8 @@
             "required": true,
             "description": "The class, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3164,7 +3257,8 @@
             "required": true,
             "description": "The class, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3244,7 +3338,8 @@
             "required": true,
             "description": "The method's class, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3253,7 +3348,8 @@
             "required": true,
             "description": "The method's name, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3262,7 +3358,8 @@
             "required": true,
             "description": "The method's JVM descriptor, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3345,7 +3442,8 @@
             "required": true,
             "description": "The method's class, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3354,7 +3452,8 @@
             "required": true,
             "description": "The method's name, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3363,7 +3462,8 @@
             "required": true,
             "description": "The method's JVM descriptor, matched exactly.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           {
@@ -3653,7 +3753,7 @@
           {
             "name": "root",
             "in": "query",
-            "description": "A JSON object that names one root: an endpoint, a method or a class. Repeat it for up to 100 roots. With root or cluster, status, search and offset get 400.",
+            "description": "A JSON object that names one root. Repeat it for up to 100 roots. An endpoint root is {\"kind\":\"endpoint\",\"verb\":\"GET\",\"route_template\":\"/checkout\"}, a method root is {\"kind\":\"method\",\"class_name\":\"com.acme.Pay\",\"method_name\":\"charge\",\"method_descriptor\":\"()V\"} and a class root is {\"kind\":\"class\",\"class_name\":\"com.acme.Pay\"}. With root or cluster, status, search and offset get 400.",
             "style": "form",
             "explode": true,
             "schema": {
@@ -3673,10 +3773,12 @@
                           ]
                         },
                         "verb": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "route_template": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "template_kind": {
                           "type": "string",
@@ -3705,13 +3807,16 @@
                           ]
                         },
                         "class_name": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "method_name": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "method_descriptor": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -3731,7 +3836,8 @@
                           ]
                         },
                         "class_name": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -3748,51 +3854,140 @@
           {
             "name": "cluster",
             "in": "query",
-            "description": "A JSON object that names an unreached cluster by its reference.",
+            "description": "A JSON object that names an unreached cluster by its reference, such as {\"root_kind\":\"uncalled\",\"class_name\":\"com.acme.Unused\",\"method_name\":\"never\",\"method_descriptor\":\"()V\"}. A class_finding root needs only root_kind and class_name. An untaken_outcome root also needs branch_index. The cluster object of a method or a class in this route's response can be sent back as it is.",
             "schema": {
               "type": "string",
               "contentMediaType": "application/json",
               "contentSchema": {
-                "type": "object",
-                "properties": {
-                  "root_kind": {
-                    "enum": [
-                      "reached_from_hit",
-                      "uncalled",
-                      "called_only_by_tests",
-                      "called_from_outside_scope",
-                      "callers_not_recorded",
-                      "untaken_outcome",
-                      "class_finding"
-                    ]
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "root_kind": {
+                        "enum": [
+                          "reached_from_hit",
+                          "uncalled",
+                          "called_only_by_tests",
+                          "called_from_outside_scope",
+                          "callers_not_recorded"
+                        ]
+                      },
+                      "class_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_descriptor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "branch_index": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "branch_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "root_kind",
+                      "class_name",
+                      "method_name",
+                      "method_descriptor"
+                    ],
+                    "additionalProperties": false
                   },
-                  "class_name": {
-                    "type": "string"
+                  {
+                    "type": "object",
+                    "properties": {
+                      "root_kind": {
+                        "enum": [
+                          "untaken_outcome"
+                        ]
+                      },
+                      "class_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_descriptor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "branch_index": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "branch_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "root_kind",
+                      "class_name",
+                      "method_name",
+                      "method_descriptor",
+                      "branch_index"
+                    ],
+                    "additionalProperties": false
                   },
-                  "method_name": {
-                    "type": "string"
-                  },
-                  "method_descriptor": {
-                    "type": "string"
-                  },
-                  "branch_index": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "branch_key": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                  {
+                    "type": "object",
+                    "properties": {
+                      "root_kind": {
+                        "enum": [
+                          "class_finding"
+                        ]
+                      },
+                      "class_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_name": {
+                        "type": "string"
+                      },
+                      "method_descriptor": {
+                        "type": "string"
+                      },
+                      "branch_index": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "branch_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "root_kind",
+                      "class_name"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "root_kind",
-                  "class_name"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           },
@@ -3931,7 +4126,7 @@
           {
             "name": "root",
             "in": "query",
-            "description": "A JSON object that names one root: an endpoint, a method or a class. Repeat it for up to 100 roots. With root or cluster, status, search and offset get 400.",
+            "description": "A JSON object that names one root. Repeat it for up to 100 roots. An endpoint root is {\"kind\":\"endpoint\",\"verb\":\"GET\",\"route_template\":\"/checkout\"}, a method root is {\"kind\":\"method\",\"class_name\":\"com.acme.Pay\",\"method_name\":\"charge\",\"method_descriptor\":\"()V\"} and a class root is {\"kind\":\"class\",\"class_name\":\"com.acme.Pay\"}. With root or cluster, status, search and offset get 400.",
             "style": "form",
             "explode": true,
             "schema": {
@@ -3951,10 +4146,12 @@
                           ]
                         },
                         "verb": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "route_template": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "template_kind": {
                           "type": "string",
@@ -3983,13 +4180,16 @@
                           ]
                         },
                         "class_name": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "method_name": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         },
                         "method_descriptor": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -4009,7 +4209,8 @@
                           ]
                         },
                         "class_name": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -4026,51 +4227,140 @@
           {
             "name": "cluster",
             "in": "query",
-            "description": "A JSON object that names an unreached cluster by its reference.",
+            "description": "A JSON object that names an unreached cluster by its reference, such as {\"root_kind\":\"uncalled\",\"class_name\":\"com.acme.Unused\",\"method_name\":\"never\",\"method_descriptor\":\"()V\"}. A class_finding root needs only root_kind and class_name. An untaken_outcome root also needs branch_index. The cluster object of a method or a class in this route's response can be sent back as it is.",
             "schema": {
               "type": "string",
               "contentMediaType": "application/json",
               "contentSchema": {
-                "type": "object",
-                "properties": {
-                  "root_kind": {
-                    "enum": [
-                      "reached_from_hit",
-                      "uncalled",
-                      "called_only_by_tests",
-                      "called_from_outside_scope",
-                      "callers_not_recorded",
-                      "untaken_outcome",
-                      "class_finding"
-                    ]
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "root_kind": {
+                        "enum": [
+                          "reached_from_hit",
+                          "uncalled",
+                          "called_only_by_tests",
+                          "called_from_outside_scope",
+                          "callers_not_recorded"
+                        ]
+                      },
+                      "class_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_descriptor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "branch_index": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "branch_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "root_kind",
+                      "class_name",
+                      "method_name",
+                      "method_descriptor"
+                    ],
+                    "additionalProperties": false
                   },
-                  "class_name": {
-                    "type": "string"
+                  {
+                    "type": "object",
+                    "properties": {
+                      "root_kind": {
+                        "enum": [
+                          "untaken_outcome"
+                        ]
+                      },
+                      "class_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_descriptor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "branch_index": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "branch_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "root_kind",
+                      "class_name",
+                      "method_name",
+                      "method_descriptor",
+                      "branch_index"
+                    ],
+                    "additionalProperties": false
                   },
-                  "method_name": {
-                    "type": "string"
-                  },
-                  "method_descriptor": {
-                    "type": "string"
-                  },
-                  "branch_index": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "branch_key": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                  {
+                    "type": "object",
+                    "properties": {
+                      "root_kind": {
+                        "enum": [
+                          "class_finding"
+                        ]
+                      },
+                      "class_name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method_name": {
+                        "type": "string"
+                      },
+                      "method_descriptor": {
+                        "type": "string"
+                      },
+                      "branch_index": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "branch_key": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "root_kind",
+                      "class_name"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "root_kind",
-                  "class_name"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           },
@@ -4543,7 +4833,7 @@
         "name": "service",
         "in": "path",
         "required": true,
-        "description": "The service name. Write a slash as %2F.",
+        "description": "The service name. It goes in the path as one percent-encoded segment, so a slash in the name is %2F in the URL. A client that encodes path values takes the name as it is.",
         "schema": {
           "type": "string"
         }
@@ -4552,7 +4842,7 @@
         "name": "namespace",
         "in": "path",
         "required": true,
-        "description": "The service's namespace. Write a slash as %2F. A service in the unspecified namespace has no namespaced path.",
+        "description": "The service's namespace. It goes in the path as one percent-encoded segment, so a slash in it is %2F in the URL. A client that encodes path values takes the namespace as it is. A service in the unspecified namespace has no namespaced path.",
         "schema": {
           "type": "string"
         }
@@ -4749,7 +5039,7 @@
         }
       },
       "GatewayTimeout": {
-        "description": "A live read did not finish in the time allowed. The same request is likely to stop again. Name an environment or a version, or read a scope that has a snapshot.",
+        "description": "A live read did not finish in the time allowed. The same request is likely to stop again. Send a request that a snapshot serves: no active_within_days, no known_for_days on never-hit or unreached-clusters, and no version, or a named environment with one of its 3 newest versions. Naming an environment or a version does not make a live read smaller.",
         "content": {
           "application/json": {
             "schema": {
@@ -4936,7 +5226,8 @@
             "description": "The unread-shape mark. A marked location is stored and shown, and never judged."
           },
           "in_finding": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when this outcome puts the site on the list. An unread outcome is never in_finding."
           }
         },
         "required": [
@@ -6081,7 +6372,8 @@
               "loaded",
               "resources-only",
               "unknown"
-            ]
+            ],
+            "description": "The dependency's one status. unloaded, unreferenced, unreached and no-live-reference claim it is unused, and no other status claims removal. used: some run that judged it holds a live reference. loaded: it claims nothing. No run that judged it records a reference to it, or a stripped run in scope loaded a class from the jar, reports a reference to it, hit a method that holds one or loaded a class that holds one. stale: it was listed from the startup classpath, no run in scope loaded a class from it, and the service has recorded a load. A request with version or active_within_days gets unloaded instead. resources-only: every in-scope listing counted no class in the jar and no run loaded a class from it. It is not a claim that the jar is unused. counts-behind and without-evidence: the status it would take rests on counts that a run has not delivered, or that no settled run is evidence for. failed-to-load and failed-to-initialize report a deployment problem. unknown is a status this server does not name."
           },
           "loaded_classes_total": {
             "type": "integer",
@@ -6554,7 +6846,8 @@
             "format": "date-time"
           },
           "module_disabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when some in-scope run had the endpoint's module switched off, or on a full read when the environment has ever had a run switch it off. The module did not count every call. It is also true for every endpoint when a run that disabled a module by failure reported no endpoint of it. The status is still live when the endpoint was called within the cutoff."
           },
           "counts_behind": {
             "type": "boolean",
@@ -6570,10 +6863,12 @@
               "never-called",
               "stale",
               "not-judged"
-            ]
+            ],
+            "description": "The endpoint's one status, the first that matches in this order. live: it was called, its call dates are known and its last call is on or after the cutoff. module-disabled: it is not live and some in-scope run had its module switched off. counts-behind: it is not live and a run that knows it has not delivered all its counts. never-called: a registration hook declared it, it has no calls, no call on record and no call in a stripped run, and some settled run that reports it is evidence about it. without-evidence: the same, but no run that reports it is evidence about it. stale: it was called, its last call is before the cutoff, its dates are not capped and no stripped run called it. not-judged: none of these, such as an endpoint found only by dispatch with no calls, or a called endpoint whose dates are capped."
           },
           "call_recorded": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when the request names no version and no active_within_days, the service has recorded a call of the endpoint, and its dates are not capped. calls_total stays the in-scope count, and the endpoint counts as called."
           },
           "handler_included": {
             "type": "boolean"
@@ -7208,7 +7503,8 @@
               "never-called",
               "stale",
               "not-judged"
-            ]
+            ],
+            "description": "The endpoint's one status, the first that matches in this order. live: it was called, its call dates are known and its last call is on or after the cutoff. module-disabled: it is not live and some in-scope run had its module switched off. counts-behind: it is not live and a run that knows it has not delivered all its counts. never-called: a registration hook declared it, it has no calls, no call on record and no call in a stripped run, and some settled run that reports it is evidence about it. without-evidence: the same, but no run that reports it is evidence about it. stale: it was called, its last call is before the cutoff, its dates are not capped and no stripped run called it. not-judged: none of these, such as an endpoint found only by dispatch with no calls, or a called endpoint whose dates are capped."
           },
           "dead": {
             "type": "boolean"
@@ -7736,7 +8032,8 @@
             "type": "string"
           },
           "fields_stripped": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when the latest run is a stripped run, which no finding counts. A run that carried a field Otherlode does not know is a stripped run too."
           },
           "unknown_fields": {
             "type": "boolean"
@@ -7755,7 +8052,8 @@
             "type": "boolean"
           },
           "history_lost": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when the latest run lost its history. While such a run is in scope it holds every zero-count claim of its scope, except a claim about a class of the other platform. The claims return when the run leaves the scope."
           },
           "earlier_run_history_lost": {
             "type": "boolean"
@@ -9155,7 +9453,8 @@
             "description": "True when the request names no version and no active_within_days, the service has recorded a hit of the location, and the location's dates are not capped."
           },
           "claim_withheld": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True on a branch row with no branch_key when an environment of the read has lost a production run. With hits_total 0 the outcome is neither hit nor never hit, since a removed run may have hit it. A client must not draw it as never hit."
           },
           "without_evidence": {
             "type": "boolean",
@@ -10042,7 +10341,8 @@
               },
               "history_lost": {
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "description": "The instances with an in-scope run, the latest or an earlier one, that lost its history."
               }
             },
             "required": [
@@ -10167,7 +10467,8 @@
               },
               "module_disabled": {
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "description": "The endpoints with no calls whose module switched itself off. They count in no other endpoint count."
               },
               "counts_behind": {
                 "type": "integer",

@@ -119,7 +119,7 @@ func opWithParam(param string) string {
 }
 
 func TestParseRefusesSchemaKeywordsItDoesNotHandle(t *testing.T) {
-	for _, kw := range []string{`"pattern":"^a"`, `"format":"uri"`, `"minLength":1`, `"maxLength":9`,
+	for _, kw := range []string{`"pattern":"^a"`, `"format":"uri"`, `"minLength":2`, `"maxLength":9`,
 		`"exclusiveMinimum":0`, `"nullable":true`, `"oneOf":[{"type":"string"}]`, `"$ref":"#/x"`, `"not":{}`, `"const":"a"`} {
 		in := opWithParam(`{"name":"q","in":"query","schema":{"type":"string",` + kw + `}}`)
 		if _, err := parse([]byte(in)); err == nil {
