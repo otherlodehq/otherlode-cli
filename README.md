@@ -1,73 +1,88 @@
 # otherlode-cli
 
 A command-line client for [Otherlode](https://otherlode.dev), a hosted
-service that finds dead code in running applications.
+service that finds code your running applications never use. It reads what
+Otherlode found about your services and prints it as JSON, for scripts, CI
+jobs and coding agents. It only reads, and changes nothing on the server.
 
-The CLI has one command per read API route, such as `list-never-hit`.
-`--namespace` selects the namespaced route. A command sends read-only GET
-requests to the server and prints the JSON it answers with on stdout.
+```sh
+otherlode list-never-hit --service shop --environment prod --limit 20
+```
 
-`otherlode help` lists the commands, `otherlode help <command>` describes the
-flags of one, and `otherlode version` prints the version. Flags go after the
-command. An underscore in a command or flag name reads as a hyphen, so
-`list_never_hit` and `--class_prefix` work. This page writes the hyphen.
+There is one command for each route of Otherlode's
+[read API](https://otherlode.dev/docs/server/api), and the JSON on stdout is
+the server's answer.
 
-## Connect to the server
+## Install
 
-Give the CLI a read key in the environment:
+Build it from a checkout. You need Go 1.26 or later.
+
+```sh
+go build ./cmd/otherlode
+./otherlode version
+```
+
+The second command prints `otherlode 0.1.0-SNAPSHOT`. Move the `otherlode`
+binary to a folder on your `PATH`, so that the commands below work as written.
+
+## Get started
+
+An admin of your tenant creates a key with the **Read** scope in the web app.
+See [Manage API keys](https://otherlode.dev/docs/server/api-keys). Put the key
+in the environment and check that it works:
 
 ```sh
 export OTHERLODE_READ_KEY=otl_...
 otherlode whoami
 ```
 
-| Variable | Meaning |
-| --- | --- |
-| `OTHERLODE_READ_KEY` | The read key. |
-| `OTHERLODE_SERVER_URL` | The server. The default is `https://app.otherlode.dev`. |
-
-`OTHERLODE_SERVER_URL` takes `https`, or `http` to a loopback address such as
-`http://localhost:4320`. Over `https` the CLI follows `HTTPS_PROXY` and
-`NO_PROXY`. Over `http` it never uses a proxy.
-
-The CLI takes no key as an argument, since an argument shows in the process
-list. To keep the key out of the environment as well, pipe it to the CLI:
+Then list your services, and read one:
 
 ```sh
-echo "$KEY" | otherlode whoami --key-stdin
+otherlode list-services
+otherlode get-report --service shop
 ```
 
-A key is at least 32 characters, from letters, digits and `-_+/=.`. The CLI
-never prints it. If a server's answer or error repeats the key, the CLI
-replaces it with `[key removed]`. A usage error doesn't repeat the value you
-typed, in case the value is a key.
+`otherlode help` lists the commands, and `otherlode help <command>` describes
+the flags of one.
 
-## Flags every command takes
+## Write a command
+
+Flags go after the command. `otherlode list_never_hit --class_prefix=...` works
+too, since an underscore in a command or flag name reads as a hyphen.
+
+Add `--namespace` for a service that has one, and leave the flag out for a
+service that doesn't. An empty value such as `--namespace ""` is an error for
+every flag that takes text, so that an unset variable in a script can't widen
+what you read.
+
+Write a boolean as `--routed=false`, and a value that starts with a dash as
+`--flag=-value`.
+
+Every command also takes these flags:
 
 | Flag | Effect |
 | --- | --- |
+| `--wait` | Ask again when the server isn't ready or refuses for now: `202`, `429` or `503`. |
+| `--json` | Write an error as JSON, and write nothing else to stderr. |
 | `--key-stdin` | Read the key from the first line of stdin, and ignore `OTHERLODE_READ_KEY`. |
-| `--wait` | Ask again when the server answers `202`, `429` or `503`. |
-| `--json` | Write errors as JSON, and write nothing else to stderr. |
 
-An empty value is a usage error for every flag that takes text, so an unset
-variable in a script can't widen what you read. Leave `--namespace` out for a
-service with no namespace. Write a boolean as `--routed=false`, and a value
-that starts with a dash as `--flag=-value`.
+### Wait for an answer
 
-### Waiting
-
-With `--wait`, the CLI waits as long as the server's `Retry-After` asks, or 5
-seconds when it gives none, and asks again. It prints a line to stderr each
-time, such as `otherlode: rate limit exceeded; retrying in 9 s`. It gives up
-after 10 minutes, and at once when the server asks for a longer wait than the
+The server answers `202` while it works out a result, and `429` over its rate
+limit. With `--wait`, the CLI waits as long as the server's `Retry-After` asks,
+or 5 seconds when it gives none, and asks again. It prints a line to stderr
+each time, such as `otherlode: rate limit exceeded; retrying in 9 s`. It gives
+up after 10 minutes, or at once when the server asks for a longer wait than the
 time left.
 
-### Errors
+Each request has a limit of 90 seconds, with or without `--wait`. Ctrl-C ends a
+command. If its output is blocked, a second Ctrl-C ends it.
 
-Without `--json`, an error is a line on stderr, such as
-`otherlode: unauthorized (HTTP 401)`, and often a second line that says what to
-do next.
+## Errors
+
+An error is a line on stderr, such as `otherlode: unauthorized (HTTP 401)`,
+often followed by a line that says what to do next.
 
 With `--json`, stderr is empty when the command works. When it fails, stderr
 holds one JSON object and nothing else:
@@ -77,12 +92,9 @@ holds one JSON object and nothing else:
 ```
 
 `status` is 0 when no HTTP answer came. `last_failed_at` is set on a `202` when
-the last refresh of the scope failed.
+the server's last attempt to work out the result failed.
 
-Each request has a 90 second limit. Ctrl-C ends a command, and a second one
-ends it even when its output is blocked.
-
-## Exit codes
+### Exit codes
 
 | Code | Meaning |
 | --- | --- |
@@ -91,19 +103,43 @@ ends it even when its output is blocked.
 | 2 | A usage error, such as a bad flag, key or server URL, or the server answered `400`. |
 | 3 | The server refused the key: `401` or `403`. |
 | 4 | Try again later: `202`, `429` or `503`. |
-| 5 | The read is too large or too slow: `422` or `504`. Read a scope that a snapshot serves. |
+| 5 | The read is too large or too slow: `422` or `504`. Read [a scope that Otherlode keeps ready](https://otherlode.dev/docs/server/how-it-works#which-scopes-have-a-snapshot), such as one environment with no version and no seen-within window. |
 | 6 | The server answered `404`: it does not know the service. |
 | 130 | Ctrl-C ended the command. |
 | 141 | The reader of stdout closed the pipe, as in `otherlode list-services \| head`. SIGPIPE ended the process. |
 | 143 | SIGTERM ended the command. |
 
-## Build from source
+## Keep the key private
 
-You need Go 1.26 or later.
+The CLI takes no key as an argument, because other users of a machine can see
+arguments in the process list. To keep the key out of the environment as well,
+pipe it in:
 
 ```sh
-go build ./cmd/otherlode
-./otherlode version
+echo "$KEY" | otherlode whoami --key-stdin
 ```
 
-The second command prints `otherlode 0.1.0-SNAPSHOT`.
+The CLI never prints the key. If a server's answer or error repeats it, the CLI
+prints `[key removed]` in its place. A usage error doesn't repeat the value you
+typed, in case that value is a key.
+
+A key is at least 32 characters, from letters, digits and `-_+/=.`.
+
+## Use another server or a proxy
+
+`OTHERLODE_SERVER_URL` names the server. The default is
+`https://app.otherlode.dev`. It takes `https`, or `http` to a loopback address
+such as `http://localhost:4320`, and no path.
+
+Over `https` the CLI follows `HTTPS_PROXY` and `NO_PROXY`. Over `http` it never
+uses a proxy.
+
+## Work on the CLI
+
+It uses only the Go standard library. Before you commit, run:
+
+```sh
+gofmt -l .
+go vet ./...
+go test ./...
+```
