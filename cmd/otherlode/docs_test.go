@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -12,7 +13,7 @@ import (
 )
 
 var (
-	commandLine   = regexp.MustCompile("(?m)^(?:\\$ )?(otherlode [^|\n]+)")
+	commandLine   = regexp.MustCompile("(?m)^(?:\\$ )?(otherlode [^|>\n]+)")
 	inlineCommand = regexp.MustCompile("`(otherlode [^`\n]+)`")
 	commandName   = regexp.MustCompile("`((?:list|get)-[a-z-]+)`")
 	flagName      = regexp.MustCompile("`(--[a-z-]+)")
@@ -24,14 +25,20 @@ func TestEveryCommandInTheDocsParses(t *testing.T) {
 		t.Fatal(err)
 	}
 	readme, skill := readDoc(t, "../../README.md"), readDoc(t, "../../skills/otherlode/SKILL.md")
-	for _, doc := range []struct {
+	type doc struct {
 		path, text string
 		commands   [][]string
 		atLeast    int
-	}{
-		{"README.md", readme, commandLine.FindAllStringSubmatch(readme, -1), 5},
+	}
+	docs := []doc{
+		{"README.md", readme, commandLine.FindAllStringSubmatch(readme, -1), 3},
 		{"SKILL.md", skill, append(commandLine.FindAllStringSubmatch(skill, -1), inlineCommand.FindAllStringSubmatch(skill, -1)...), 12},
-	} {
+	}
+	for _, page := range sitePages(t) {
+		text := readDoc(t, page)
+		docs = append(docs, doc{page, text, commandLine.FindAllStringSubmatch(text, -1), 0})
+	}
+	for _, doc := range docs {
 		if len(doc.commands) < doc.atLeast {
 			t.Errorf("%s: found %d commands, want at least %d", doc.path, len(doc.commands), doc.atLeast)
 		}
@@ -78,6 +85,45 @@ func TestEveryFieldInTheSkillIsInTheContract(t *testing.T) {
 			t.Errorf("%s is not in the contract", m[1])
 		}
 	}
+}
+
+func TestTheDocsNameEveryCommandAndLinkOnlyToWhatExists(t *testing.T) {
+	table, err := commands.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	named := readDoc(t, "../../docs/site/commands.md")
+	for _, c := range table.Commands() {
+		if !strings.Contains(named, "`"+c.Name+"`") {
+			t.Errorf("commands.md does not name %s", c.Name)
+		}
+	}
+	link := regexp.MustCompile(`\]\(([a-z-]+)?(?:#([a-z0-9-]+))?\)`)
+	heading := regexp.MustCompile("(?m)^#+ (.+)$")
+	for _, page := range sitePages(t) {
+		for _, m := range link.FindAllStringSubmatch(readDoc(t, page), -1) {
+			target := page
+			if m[1] != "" {
+				target = filepath.Join(filepath.Dir(page), m[1]+".md")
+			}
+			anchors := []string{""}
+			for _, h := range heading.FindAllStringSubmatch(readDoc(t, target), -1) {
+				anchors = append(anchors, strings.ReplaceAll(strings.ToLower(strings.ReplaceAll(h[1], "'", "")), " ", "-"))
+			}
+			if !slices.Contains(anchors, m[2]) {
+				t.Errorf("%s: no heading for %s", page, m[0])
+			}
+		}
+	}
+}
+
+func sitePages(t *testing.T) []string {
+	t.Helper()
+	pages, err := filepath.Glob("../../docs/site/*.md")
+	if err != nil || len(pages) < 6 {
+		t.Fatalf("found %d pages: %v", len(pages), err)
+	}
+	return pages
 }
 
 func readDoc(t *testing.T, path string) string {

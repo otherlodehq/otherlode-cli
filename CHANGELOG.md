@@ -22,6 +22,6 @@ This file records every notable change to the CLI, in the
 - **`--json`** prints the server's JSON in a terminal too, writes an error as
   one JSON object on stderr, and writes nothing else there.
 - **Exit codes** that tell a usage error, a refused key, an answer to retry, a
-  scope too large and an unknown service apart. The README lists them.
+  scope too large and an unknown service apart.
 
 [Unreleased]: https://github.com/otherlodehq/otherlode-cli/commits/master
