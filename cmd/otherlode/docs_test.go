@@ -13,7 +13,7 @@ import (
 )
 
 var (
-	commandLine   = regexp.MustCompile("(?m)^(?:\\$ )?(otherlode [^|>\n]+)")
+	commandLine   = regexp.MustCompile("(?m)^(?:\\$ |[^`\n]*\\| )?(otherlode [^|>\n]+)")
 	inlineCommand = regexp.MustCompile("`(otherlode [^`\n]+)`")
 	commandName   = regexp.MustCompile("`((?:list|get)-[a-z-]+)`")
 	flagName      = regexp.MustCompile("`(--[a-z-]+)")
@@ -31,12 +31,12 @@ func TestEveryCommandInTheDocsParses(t *testing.T) {
 		atLeast    int
 	}
 	docs := []doc{
-		{"README.md", readme, commandLine.FindAllStringSubmatch(readme, -1), 3},
-		{"SKILL.md", skill, append(commandLine.FindAllStringSubmatch(skill, -1), inlineCommand.FindAllStringSubmatch(skill, -1)...), 12},
+		{"README.md", readme, namedCommands(readme), 3},
+		{"SKILL.md", skill, namedCommands(skill), 12},
 	}
 	for _, page := range sitePages(t) {
 		text := readDoc(t, page)
-		docs = append(docs, doc{page, text, commandLine.FindAllStringSubmatch(text, -1), 0})
+		docs = append(docs, doc{page, text, namedCommands(text), 0})
 	}
 	for _, doc := range docs {
 		if len(doc.commands) < doc.atLeast {
@@ -47,7 +47,7 @@ func TestEveryCommandInTheDocsParses(t *testing.T) {
 			if args[0] == "help" {
 				args = append(args[1:], "--help")
 			}
-			if args[0] == "--help" || args[0] == "version" {
+			if args[0] == "--help" || args[0] == "version" || args[0] == "<command>" {
 				continue
 			}
 			cmd, ok := table.Lookup(args[0])
@@ -98,13 +98,16 @@ func TestTheDocsNameEveryCommandAndLinkOnlyToWhatExists(t *testing.T) {
 			t.Errorf("commands.md does not name %s", c.Name)
 		}
 	}
-	link := regexp.MustCompile(`\]\(([a-z-]+)?(?:#([a-z0-9-]+))?\)`)
+	link := regexp.MustCompile(`\]\(([\w./-]+)?(?:#([a-z0-9-]+))?\)`)
 	heading := regexp.MustCompile("(?m)^#+ (.+)$")
-	for _, page := range sitePages(t) {
+	for _, page := range append(sitePages(t), "../../README.md") {
 		for _, m := range link.FindAllStringSubmatch(readDoc(t, page), -1) {
 			target := page
+			if strings.HasPrefix(m[1], "/") {
+				continue
+			}
 			if m[1] != "" {
-				target = filepath.Join(filepath.Dir(page), m[1]+".md")
+				target = filepath.Join(filepath.Dir(page), strings.TrimSuffix(m[1], ".md")+".md")
 			}
 			anchors := []string{""}
 			for _, h := range heading.FindAllStringSubmatch(readDoc(t, target), -1) {
@@ -115,6 +118,10 @@ func TestTheDocsNameEveryCommandAndLinkOnlyToWhatExists(t *testing.T) {
 			}
 		}
 	}
+}
+
+func namedCommands(text string) [][]string {
+	return append(commandLine.FindAllStringSubmatch(text, -1), inlineCommand.FindAllStringSubmatch(text, -1)...)
 }
 
 func sitePages(t *testing.T) []string {

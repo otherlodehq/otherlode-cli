@@ -81,7 +81,6 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-      artifact-metadata: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,6 +88,7 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
+          cache: false
       - run: scripts/build-release.sh dist
       - name: Check the archive for this machine
         env:
@@ -140,7 +140,11 @@ jobs:
             if [ "$draft" = true ]; then
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
             else
-              echo "::error::a published release for $TAG already exists; nothing to do"; exit 1
+              published=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" --jq '.[].name' | sort)
+              if [ "$published" != "$(ls dist | sort)" ]; then
+                echo "::error::a published release for $TAG already exists without these archives"; exit 1
+              fi
+              echo "$TAG is already published with its archives"; exit 0
             fi
           done <<< "$existing"
 

@@ -47,7 +47,7 @@ A read of one environment, with no version and no number of days, is the fastest
 
 ## Page through a list
 
-A list prints 50 rows. `--limit` sets how many, up to 5000, and `--offset` skips rows. When there are more, a line on stderr gives the next offset.
+Most lists print 50 rows. `--limit` sets how many, up to 5000, and `--offset` skips rows. When there are more, a line on stderr gives the next offset. `list-services` and `list-instances` take neither flag and print every row.
 
 ```console
 $ otherlode list-never-hit --service otherlode-demo --environment staging --limit 2 --offset 2

@@ -67,8 +67,8 @@ A pipe gets JSON with every field, and a terminal gets a table. Lines on stderr
 say when rows are missing, and `--json` hides them. Fifty rows can be 40 KB of
 JSON, so write a long answer to a file and pick out the fields you need.
 
-- **Page to the end before you conclude.** A list gives 50 rows unless you set
-  `--limit`, which goes up to 5000. Compare `total` with the rows you have, and
+- **Page to the end before you conclude.** A list that takes `--limit` gives 50 rows
+  unless you set it, up to 5000. Compare `total` with the rows you have, and
   go on with `--offset`. If `as_of` changes between pages that have
   `from_snapshot` set to `true`, start again from the first.
 - **To count, read `total`.** `--kind method --limit 1` counts the methods of
@@ -78,9 +78,8 @@ JSON, so write a long answer to a file and pick out the fields you need.
 - **Exit code 4 means try again later.** `--wait` does it for you, for up to 10
   minutes, so allow the command that long.
 - **Exit code 5 means that the read is too large.** Drop `--version`,
-  `--active-within-days` and `--known-for-days`. If the error says that the call
-  graph is too large, that doesn't help, and it doesn't mean that there are no
-  findings.
+  `--active-within-days` and `--known-for-days`. If it still fails, the service's
+  call graph is too large to read, which doesn't mean that there are no findings.
 
 ## What a row claims
 
