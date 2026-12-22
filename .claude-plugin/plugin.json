@@ -1,0 +1,9 @@
+{
+  "name": "otherlode",
+  "description": "Finds code that your running services never use, with the Otherlode CLI.",
+  "author": { "name": "Otherlode", "url": "https://otherlode.dev" },
+  "homepage": "https://otherlode.dev",
+  "repository": "https://github.com/otherlodehq/otherlode-cli",
+  "license": "Apache-2.0",
+  "keywords": ["dead-code", "unused-code", "otherlode"]
+}

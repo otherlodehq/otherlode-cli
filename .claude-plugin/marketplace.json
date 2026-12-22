@@ -1,0 +1,12 @@
+{
+  "name": "otherlode",
+  "owner": { "name": "Otherlode", "url": "https://otherlode.dev" },
+  "metadata": { "description": "The Otherlode plugin for Claude Code." },
+  "plugins": [
+    {
+      "name": "otherlode",
+      "source": "./",
+      "description": "Finds code that your running services never use, with the Otherlode CLI."
+    }
+  ]
+}

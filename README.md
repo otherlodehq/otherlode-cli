@@ -174,6 +174,26 @@ the server's last attempt to work out the result failed.
 | 141 | The reader of stdout closed the pipe, as in `otherlode list-services \| head`. SIGPIPE ended the process. |
 | 143 | SIGTERM ended the command. |
 
+## Teach a coding agent to use it
+
+This repo has a skill that shows a coding agent how to find the right command,
+read the answer and check a finding before it changes code. The agent runs the
+`otherlode` command, so install the CLI and set `OTHERLODE_READ_KEY` first.
+
+In Claude Code, install it as a plugin:
+
+```
+/plugin marketplace add otherlodehq/otherlode-cli
+/plugin install otherlode@otherlode
+```
+
+For another agent, use the [skills](https://github.com/vercel-labs/skills)
+installer, which needs Node.js:
+
+```sh
+npx skills add otherlodehq/otherlode-cli --skill otherlode
+```
+
 ## Keep the key private
 
 The CLI takes no key as an argument, because other users of a machine can see
