@@ -729,9 +729,32 @@ func TestValueErrorsStateWhatIsNeeded(t *testing.T) {
 func TestGlobalFlagHelpStatesTheWaitLimitAndTheJSONStreams(t *testing.T) {
 	c, _ := load(t).Lookup("whoami")
 	help := c.Help()
-	for _, w := range []string{"for up to 10 minutes in total", "one JSON object on stderr", "no wait lines"} {
+	for _, w := range []string{"for up to 10 minutes in total", "one JSON object on stderr", "no wait lines", "in a terminal too", "no lines about missing rows"} {
 		if !strings.Contains(help, w) {
 			t.Errorf("help lacks %q\n%s", w, help)
 		}
+	}
+}
+
+func TestRequestTellsWhatDecidesTheMissingRows(t *testing.T) {
+	r, err := parseArgs(t, "get-graph-closure", "--service", "s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Offset() != 0 || r.Has("root") || r.Has("cluster") || r.AtMaximum("budget") {
+		t.Errorf("defaults: offset=%d root=%v cluster=%v maximum=%v", r.Offset(), r.Has("root"), r.Has("cluster"), r.AtMaximum("budget"))
+	}
+	r, err = parseArgs(t, "get-graph-closure", "--service", "s", "--root", "{}", "--budget", "2000", "--offset", "7")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Offset() != 7 || !r.Has("root") || r.Has("cluster") || !r.AtMaximum("budget") || r.AtMaximum("offset") || r.AtMaximum("nope") {
+		t.Errorf("offset=%d root=%v cluster=%v maximum=%v", r.Offset(), r.Has("root"), r.Has("cluster"), r.AtMaximum("budget"))
+	}
+	if r, err = parseArgs(t, "get-graph-closure", "--service", "s", "--budget", "1999"); err != nil || r.AtMaximum("budget") {
+		t.Errorf("1999: err=%v maximum=%v", err, r.AtMaximum("budget"))
+	}
+	if c, _ := load(t).Lookup("list-never-hit"); c.Operation() != "list_never_hit" {
+		t.Errorf("operation = %s", c.Operation())
 	}
 }

@@ -178,14 +178,17 @@ func (e Error) scrub(s string) string {
 		}
 		return r
 	}, s)
-	return redact(text.Strip(s), e.key)
+	return Redactor(e.key)(text.Strip(s))
 }
 
-func redact(s, key string) string {
+// Redactor returns a function that removes key from a string, ignoring letter
+// case. An empty key removes nothing.
+func Redactor(key string) func(string) string {
 	if key == "" {
-		return s
+		return func(s string) string { return s }
 	}
-	return keyPattern(key).ReplaceAllLiteralString(s, "[key removed]")
+	pattern := keyPattern(key)
+	return func(s string) string { return pattern.ReplaceAllLiteralString(s, "[key removed]") }
 }
 
 // JSON returns the error as a JSON object, without a line ending and without

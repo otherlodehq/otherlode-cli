@@ -1,0 +1,6 @@
+STATUS        CLASSES LOADED  LAST LOADED       FIRST KNOWN       DEPENDENCY         VERSIONS
+unloaded      0               -                 2026-12-22 02:28  org.example:alpha  1.0
+unreferenced  4               2026-12-22 02:28  2026-12-22 02:28  org.example:beta   1.0
+unreached     2               2026-12-22 02:28  2026-12-22 02:28  org.example:gamma  1.0
+
+As of 2026-12-22 02:28 UTC. Watched since 2026-12-22 02:28 UTC.

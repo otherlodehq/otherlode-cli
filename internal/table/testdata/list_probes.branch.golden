@@ -1,0 +1,6 @@
+KIND    HITS  LAST HIT  FIRST KNOWN       LOCATION  CLASS              METHOD   OUTCOME       CONDITION OR PARAMETER  NOTES                         DESCRIPTOR
+branch  0     -         2026-12-22 02:28  -:12      com.acme.Checkout  pay      taken         legacy                  claim_withheld, dates_capped  ()V
+branch  0     -         2026-12-22 02:28  -:12      com.acme.Checkout  pay      fall_through  legacy                  claim_withheld, dates_capped  ()V
+branch  0     -         2026-12-22 02:28  -:12      com.acme.Stubby    branchy  -             -                       claim_withheld, dates_capped  ()V
+
+As of 2026-12-22 02:28 UTC. Watched since 2026-12-22 02:28 UTC.

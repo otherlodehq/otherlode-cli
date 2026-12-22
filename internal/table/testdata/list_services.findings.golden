@@ -1,0 +1,10 @@
+NAMESPACE  SERVICE  INSTANCES  LAST SEEN         WATCHED SINCE     FINDINGS  METHODS NEVER HIT  CONDITIONS WITH NEVER-HIT OUTCOME  CLASSES NEVER LOADED  ENDPOINTS NEVER CALLED  DEPENDENCIES UNLOADED  DEPENDENCIES UNREFERENCED  DEPENDENCIES UNREACHED  DEPENDENCIES WITH NO LIVE REFERENCE  FINDINGS AS OF    ENVIRONMENTS  NOT TRACKED ENVIRONMENTS
+-          first    1          2026-12-22 02:28  -                 none      -                  -                                  -                     -                       -                      -                          -                       -                                    -                 -             prod
+-          second   1          2026-12-22 02:28  2026-12-22 02:28  ready     1                  0                                  1                     1                       1                      1                          0                       0                                    2026-12-22 02:28  prod          -
+
+Not tracked services
+NAMESPACE  SERVICE   INSTANCES  LAST SEEN
+-          third     1          2026-12-22 02:28
+shop       checkout  1          2026-12-22 02:28
+
+Times are in UTC.

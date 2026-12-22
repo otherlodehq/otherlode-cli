@@ -1,0 +1,5 @@
+METHODS  NEVER-LOADED CLASSES  ROOT KIND         LOCATION  ROOT                 DESCRIPTOR
+1        0                     uncalled          -:104     com.acme.a.Kit#Make  ()V
+1        0                     reached_from_hit  -:63      com.acme.b.Old#nope  ()V
+
+As of 2026-12-22 02:28 UTC.

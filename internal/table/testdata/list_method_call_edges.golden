@@ -1,0 +1,4 @@
+KIND  CALLER                 CALLEE                   CALLER DESCRIPTOR  CALLEE DESCRIPTOR
+call  com.acme.Checkout#pay  com.acme.Cache#<clinit>  ()V                ()V
+
+As of 2026-12-22 02:28 UTC.

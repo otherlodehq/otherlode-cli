@@ -41,6 +41,7 @@ type testEnv struct {
 	stdin   string
 	sleeps  *[]time.Duration
 	tty     bool
+	outTTY  bool
 	context context.Context
 }
 
@@ -52,10 +53,11 @@ func runIn(e testEnv, args ...string) (int, string, string) {
 	}
 	clock := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
 	env := environment{
-		getenv:   func(k string) string { return e.vars[k] },
-		stdin:    strings.NewReader(e.stdin),
-		stdinTTY: e.tty,
-		now:      func() time.Time { return clock },
+		getenv:    func(k string) string { return e.vars[k] },
+		stdin:     strings.NewReader(e.stdin),
+		stdinTTY:  e.tty,
+		stdoutTTY: e.outTTY,
+		now:       func() time.Time { return clock },
 		sleep: func(_ context.Context, d time.Duration) error {
 			clock = clock.Add(d)
 			if e.sleeps != nil {
@@ -306,6 +308,106 @@ func TestCommandPrintsTheServersJSONOnStdout(t *testing.T) {
 	}
 	if got.Header.Get("Authorization") != "Bearer "+key || got.Header.Get("User-Agent") != "otherlode-cli/"+version {
 		t.Errorf("headers = %v", got.Header)
+	}
+}
+
+const unclassified = `{"classes":[{"class_name":"com.acme.Checkout","bucket":"unprobed","reason":"interface with\u202e no code"}],"total":3,"as_of":"2026-12-22T09:30:00Z","from_snapshot":true}`
+
+const unclassifiedTable = `BUCKET    CLASS              REASON
+unprobed  com.acme.Checkout  interface with no code
+
+As of 2026-12-22 09:30 UTC.
+`
+
+const unclassifiedLine = "otherlode: 1 of 3 rows shown; for the next page, use --offset 1\n"
+
+func TestATerminalGetsATableAndEverythingElseTheServersJSON(t *testing.T) {
+	for _, tt := range []struct {
+		tty         bool
+		extra       []string
+		out, errOut string
+	}{
+		{true, nil, unclassifiedTable, unclassifiedLine},
+		{true, []string{"--json=false"}, unclassifiedTable, unclassifiedLine},
+		{true, []string{"--json"}, unclassified + "\n", ""},
+		{false, nil, unclassified + "\n", unclassifiedLine},
+		{false, []string{"--json"}, unclassified + "\n", ""},
+	} {
+		env, _ := stack(t, answer(200, unclassified))
+		env.outTTY = tt.tty
+		code, out, errOut := runIn(env, append([]string{"list-unclassified", "--service", "s"}, tt.extra...)...)
+		if code != 0 || out != tt.out || errOut != tt.errOut {
+			t.Errorf("tty=%v %v: code=%d stdout=%q stderr=%q", tt.tty, tt.extra, code, out, errOut)
+		}
+	}
+}
+
+func TestABodyWithoutTheExpectedShapePrintsAsJSONInATerminal(t *testing.T) {
+	for _, body := range []string{`{}`, `[1]`, `{"classes":"x","total":3}`, `{"classes":null,"total":3}`, `7`} {
+		for _, tty := range []bool{true, false} {
+			env, _ := stack(t, answer(200, body))
+			env.outTTY = tty
+			if code, out, errOut := runIn(env, "list-unclassified", "--service", "s"); code != 0 || out != body+"\n" || errOut != "" {
+				t.Errorf("%s tty=%v: code=%d stdout=%q stderr=%q", body, tty, code, out, errOut)
+			}
+		}
+	}
+}
+
+func TestTheRequestDecidesTheAdviceForMissingRows(t *testing.T) {
+	const closure = `{"roots":[{}],"roots_total":4,"methods":[{}],"methods_total":9,"cut":true}`
+	for _, tt := range []struct {
+		body string
+		args []string
+		want string
+	}{
+		{unclassified, []string{"list-unclassified", "--offset", "1"}, "otherlode: 1 of 3 rows shown; for the next page, use --offset 2\n"},
+		{unclassified, []string{"list-unclassified", "--offset", "2"}, "otherlode: row 3 of 3 shown\n"},
+		{closure, []string{"get-graph-closure"}, "otherlode: 1 of 9 methods shown; for more, raise --budget\notherlode: the graph starts from 1 of 4 roots; for the next roots, use --offset 1\n"},
+		{closure, []string{"get-graph-closure", "--root", "{}"}, "otherlode: 1 of 9 methods shown; for more, raise --budget\notherlode: the graph starts from 1 of 4 roots; for more, raise --budget\n"},
+		{closure, []string{"get-graph-closure", "--cluster", "{}", "--budget", "2000"}, "otherlode: 1 of 9 methods shown\notherlode: the graph starts from 1 of 4 roots\n"},
+	} {
+		env, _ := stack(t, answer(200, tt.body))
+		if code, out, errOut := runIn(env, append(tt.args, "--service", "s")...); code != 0 || out != tt.body+"\n" || errOut != tt.want {
+			t.Errorf("%v: code=%d stdout=%q stderr=%q", tt.args, code, out, errOut)
+		}
+	}
+}
+
+func TestAFailedWriteOfATablePrintsNoLineAboutMissingRows(t *testing.T) {
+	env, _ := stack(t, answer(200, unclassified))
+	for _, tty := range []bool{true, false} {
+		var errOut bytes.Buffer
+		e := environment{getenv: func(k string) string { return env.vars[k] }, stdin: strings.NewReader(""), stdoutTTY: tty}
+		if code := run(context.Background(), e, []string{"list-unclassified", "--service", "s"}, failWriter{}, &errOut); code != 1 || errOut.String() != "otherlode: cannot write the output: write failed\n" {
+			t.Errorf("tty=%v: code=%d stderr=%q", tty, code, errOut.String())
+		}
+	}
+}
+
+func TestTheKeyNeverReachesATable(t *testing.T) {
+	split := func(s string) string {
+		return `{"kind":"code","text":"` + s[:20] + `"},{"kind":"code","text":"` + s[20:] + `"}`
+	}
+	row := func(fields string) string { return `{"rows":[{"kind":"branch",` + fields + `}],"total":2}` }
+	for name, tt := range map[string]struct {
+		body    string
+		removed bool
+	}{
+		"whole":             {row(`"class_name":"` + key + `"`), true},
+		"upper case":        {row(`"class_name":"` + strings.ToUpper(key) + `"`), true},
+		"zero width":        {row(`"class_name":"` + key[:9] + `\u200b` + key[9:] + `"`), true},
+		"in two parts":      {row(`"condition":[` + split(key) + `]`), true},
+		"two upper parts":   {row(`"condition":[` + split(strings.ToUpper(key)) + `]`), true},
+		"in the footer":     {`{"rows":[],"as_of":"` + key[:9] + `\u202e` + key[9:] + `"}`, true},
+		"across two fields": {row(`"class_name":"` + key[:9] + `","method_name":"` + key[9:] + `"`), false},
+	} {
+		env, _ := stack(t, answer(200, tt.body))
+		env.outTTY = true
+		code, out, errOut := runIn(env, "list-never-hit", "--service", "s")
+		if code != 0 || strings.Contains(strings.ToLower(out+errOut), key) || strings.Contains(out, "[key removed]") != tt.removed || strings.HasPrefix(out, "{") {
+			t.Errorf("%s: code=%d stdout=%q stderr=%q", name, code, out, errOut)
+		}
 	}
 }
 
@@ -712,8 +814,9 @@ func TestTheKeyNeverReachesAnyOutput(t *testing.T) {
 		},
 	}
 	for name, h := range handlers {
-		for _, extra := range [][]string{nil, {"--json"}, {"--wait"}, {"--wait", "--json"}} {
+		for i, extra := range [][]string{nil, {"--json"}, {"--wait"}, {"--wait", "--json"}, nil, {"--wait"}} {
 			env, _ := stack(t, h)
+			env.outTTY = i >= 4
 			var slept []time.Duration
 			env.sleeps = &slept
 			code, out, errOut := runIn(env, append([]string{"list-never-hit", "--service", "s"}, extra...)...)

@@ -1,0 +1,18 @@
+Methods
+STATUS  CLASS         METHOD  DESCRIPTOR
+live    com.acme.Pay  charge  ()V
+
+Endpoints
+VERB  STATUS        CALLS  LAST CALLED       FIRST KNOWN       FRAMEWORK      ROUTE    HANDLER              HANDLER DESCRIPTOR
+GET   live          3      2026-12-22 02:28  2026-12-22 02:28  spring-webmvc  /pay     com.acme.Pay#charge  ()V
+POST  never-called  0      -                 2026-12-22 02:28  spring-webmvc  /legacy  com.acme.Pay#refund  ()V
+
+Classes
+FINDING  CLASS
+-        com.acme.Pay
+
+Edges
+KIND     FROM      TO                   TO DESCRIPTOR
+handles  GET /pay  com.acme.Pay#charge  ()V
+
+As of 2026-12-22 02:28 UTC.

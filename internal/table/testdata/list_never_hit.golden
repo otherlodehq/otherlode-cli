@@ -1,0 +1,8 @@
+KIND    FIRST KNOWN       LOCATION  CLASS           METHOD  OUTCOMES             CONDITION  DESCRIPTOR
+method  2026-12-22 02:28  -:104     com.acme.a.Kit  Make    -                    -          ()V
+method  2026-12-22 02:28  -:40      com.acme.a.Pay  helper  -                    -          ()V
+branch  2026-12-02 00:28  -:31      com.acme.a.Pay  idle    taken, fall_through  c4         ()V
+branch  2026-12-22 02:28  -:24      com.acme.a.Pay  refund  fall_through         c3         ()V
+method  2026-12-22 02:28  -:63      com.acme.b.Old  nope    -                    -          ()V
+
+As of 2026-12-22 02:28 UTC. Watched since 2026-12-22 02:28 UTC.

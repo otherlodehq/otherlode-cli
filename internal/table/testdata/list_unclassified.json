@@ -1,0 +1,1 @@
+{"classes":[{"class_name":"com.acme.a.Odd","bucket":"unprobed","reason":"synthetic"},{"class_name":"com.acme.b.Odd","bucket":"unprobed","reason":"no probes"},{"class_name":"org.third.Blob","bucket":"unreadable","reason":"bad bytes"}],"total":3,"as_of":"2026-12-22T02:28:49Z","from_snapshot":true}

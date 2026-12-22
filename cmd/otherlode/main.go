@@ -17,16 +17,18 @@ import (
 
 	"go.otherlode.dev/cli/internal/client"
 	"go.otherlode.dev/cli/internal/commands"
+	"go.otherlode.dev/cli/internal/table"
 	"go.otherlode.dev/cli/internal/text"
 )
 
 type environment struct {
-	getenv   func(string) string
-	stdin    io.Reader
-	stdinTTY bool
-	now      func() time.Time
-	sleep    func(context.Context, time.Duration) error
-	fetched  func()
+	getenv    func(string) string
+	stdin     io.Reader
+	stdinTTY  bool
+	stdoutTTY bool
+	now       func() time.Time
+	sleep     func(context.Context, time.Duration) error
+	fetched   func()
 }
 
 var reservedWords = []string{"version", "help", "--help", "-h", "--version"}
@@ -72,7 +74,7 @@ func main() {
 		}
 		os.Exit(client.ExitInterrupted)
 	}()
-	env := environment{getenv: os.Getenv, stdin: os.Stdin, stdinTTY: isTerminal(os.Stdin)}
+	env := environment{getenv: os.Getenv, stdin: os.Stdin, stdinTTY: isTerminal(os.Stdin), stdoutTTY: isTerminal(os.Stdout)}
 	os.Exit(run(ctx, env, os.Args[1:], os.Stdout, os.Stderr))
 }
 
@@ -237,14 +239,29 @@ func runCommand(ctx context.Context, env environment, r *reporter, c *commands.C
 		}
 		return r.fail(*rerr)
 	}
+	out, op := append(body, '\n'), c.Operation()
+	if env.stdoutTTY && !g.JSON {
+		if tables, ok := table.Render(op, body, client.Redactor(key)); ok {
+			out = []byte(tables)
+		}
+	}
+	var missing []string
+	if !g.JSON {
+		missing = table.Missing(op, body, table.Request{
+			Offset: req.Offset(), NamedRoots: req.Has("root") || req.Has("cluster"), MaxBudget: req.AtMaximum("budget"),
+		})
+	}
 	if env.fetched != nil {
 		env.fetched()
 	}
 	if ctx.Err() != nil {
 		return r.interrupted(ctx)
 	}
-	if _, err := r.stdout.Write(append(body, '\n')); err != nil {
+	if _, err := r.stdout.Write(out); err != nil {
 		return r.cannotWrite(err)
+	}
+	for _, line := range missing {
+		_, _ = fmt.Fprintln(r.stderr, "otherlode: "+line)
 	}
 	return client.ExitOK
 }

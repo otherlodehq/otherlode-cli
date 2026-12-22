@@ -1,0 +1,6 @@
+LAST SEEN         ENDED CLEANLY  AGENT  VERSION  BASELINE  COUNTS BEHIND SINCE  ENVIRONMENT  INSTANCE  NOTES
+2026-12-22 03:00  false          -      v2       none      -                    prod         pod-4     fields_stripped, dependencies_listed=false
+2026-12-22 03:00  false          -      v2       none      2026-12-22 03:00     prod         pod-3     dependencies_listed=false
+2026-12-22 03:00  false          -      v2       none      -                    prod         pod-2     dependencies_listed=false
+
+Times are in UTC.

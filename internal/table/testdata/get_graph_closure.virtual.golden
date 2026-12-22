@@ -1,0 +1,21 @@
+Methods
+STATUS  CLASS           METHOD  DESCRIPTOR
+live    com.acme.Boot   main    ()V
+live    com.acme.Cache  get     ()V
+live    com.acme.Cache  load    ()V
+
+Endpoints
+No rows.
+
+Classes
+FINDING  CLASS
+-        com.acme.Cache
+-        com.acme.Boot
+
+Edges
+KIND         FROM                TO                   NOTES    FROM DESCRIPTOR  TO DESCRIPTOR
+call         com.acme.Boot#main  com.acme.Cache#get   virtual  ()V              ()V
+initialises  com.acme.Boot#main  com.acme.Cache       -        ()V              -
+initialises  com.acme.Cache      com.acme.Cache#load  -        -                ()V
+
+As of 2026-12-22 03:02 UTC.

@@ -1,0 +1,8 @@
+KIND    LAST HIT                            HITS  FIRST KNOWN       LOCATION  CLASS            METHOD  OUTCOMES             CONDITION  DESCRIPTOR
+branch  2026-10-13 00:28, 2026-11-07 00:28  1, 1  2026-12-22 02:28  -:62      com.acme.b.Old   walk    taken, fall_through  c0         ()V
+method  2026-11-12 00:28                    2     2026-12-22 02:28  -:10      com.acme.a.Pay   charge  -                    -          ()V
+method  2026-11-17 00:28                    0     2026-12-22 02:28  -:2       com.acme.a.Init  rates   -                    -          ()V
+method  2026-12-07 00:28                    1     2026-12-22 02:28  -:52      com.acme.b.Box   make    -                    -          ()V
+method  2026-12-19 00:28                    2     2026-12-22 02:28  -:20      com.acme.a.Pay   refund  -                    -          ()V
+
+As of 2026-12-22 02:28 UTC. Watched since 2026-12-22 02:28 UTC.

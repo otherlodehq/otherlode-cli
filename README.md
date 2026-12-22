@@ -2,16 +2,16 @@
 
 A command-line client for [Otherlode](https://otherlode.dev), a hosted
 service that finds code your running applications never use. It reads what
-Otherlode found about your services and prints it as JSON, for scripts, CI
-jobs and coding agents. It only reads, and changes nothing on the server.
+Otherlode found about your services and prints it as a table in a terminal,
+and as JSON for scripts, CI jobs and coding agents. It only reads, and changes
+nothing on the server.
 
 ```sh
 otherlode list-never-hit --service shop --environment prod --limit 20
 ```
 
 There is one command for each route of Otherlode's
-[read API](https://otherlode.dev/docs/server/api), and the JSON on stdout is
-the server's answer.
+[read API](https://otherlode.dev/docs/server/api).
 
 ## Install
 
@@ -64,10 +64,75 @@ Every command also takes these flags:
 | Flag | Effect |
 | --- | --- |
 | `--wait` | Ask again when the server isn't ready or refuses for now: `202`, `429` or `503`. |
-| `--json` | Write an error as JSON, and write nothing else to stderr. |
+| `--json` | Print the server's JSON in a terminal too, write an error as JSON, and write nothing else to stderr. |
 | `--key-stdin` | Read the key from the first line of stdin, and ignore `OTHERLODE_READ_KEY`. |
 
-### Wait for an answer
+## Read the output
+
+In a terminal, a command prints a table:
+
+```console
+$ otherlode list-never-hit --service checkout --limit 5
+KIND    FIRST KNOWN       LOCATION     CLASS            METHOD  OUTCOMES  CONDITION       DESCRIPTOR
+method  2026-12-22 03:02  Legacy.kt:5  com.acme.Legacy  apply   -         -               ()V
+method  2026-12-22 03:02  Legacy.kt:7  com.acme.Legacy  audit   -         -               ()V
+method  2026-12-22 03:02  Legacy.kt:6  com.acme.Legacy  helper  -         -               ()V
+method  2026-12-22 03:02  Legacy.kt:9  com.acme.Legacy  notify  -         -               ()V
+branch  2026-12-22 03:02  Pay.kt:12    com.acme.Pay     charge  taken     mode == "card"  ()V
+
+As of 2026-12-22 03:02 UTC. Watched since 2026-12-22 03:02 UTC.
+otherlode: 5 of 8 rows shown; for the next page, use --offset 5
+```
+
+A table shows the main fields of each row, and `-` where the server sent no
+value. A column that would be empty in every row can be left out. Times are in
+UTC. `OUTCOMES` names the outcomes of a condition that the finding is about:
+`fall_through` is the condition being true, and `taken` is it being false.
+
+`KIND` says what a row is about. A `method` row is about the whole method. A
+`branch` row is about only the outcomes shown, and the method itself may well
+run. In `list-unreached-clusters`, a root of kind `untaken_outcome` is the same:
+its method did run, and the outcome shown never did.
+
+Read `NOTES`, and any word in brackets after an outcome, before you delete code.
+They name the API fields that qualify what a row says or withhold the claim
+altogether, such as `claim_withheld`, `counts_behind` or `generated_by=enum`. A
+row with 0 hits and one of those may be code that runs. `recorded_hit` and
+`call_recorded` mean that it did run. The API reference describes each field,
+and explains [when zero hits is not a
+finding](https://otherlode.dev/docs/server/api#when-zero-hits-is-not-a-finding).
+
+`DESCRIPTOR` tells two methods of one name apart. It is the exact text that
+`--method-descriptor` takes, in quotes:
+
+```sh
+otherlode list-method-call-edges --service checkout \
+  --class com.acme.Legacy --method-name apply --method-descriptor '()V'
+```
+
+`get-report` prints one line for each value, with the length in place of a
+list. The endpoint modules that were off, and the frameworks whose endpoints
+Otherlode can't account for, follow in tables of their own.
+
+When stdout is a pipe or a file, a command prints the server's JSON, with every
+field. `--json` prints it in a terminal too. A script needs no flag to get
+JSON, and the [API reference](https://otherlode.dev/docs/server/api) describes
+the fields.
+
+### Missing rows
+
+When an answer leaves rows out, the CLI says so on stderr, in a terminal and in
+a pipe. The exit code is still 0. `--json` turns these lines off.
+
+| Line | What to do |
+| --- | --- |
+| `50 of 312 rows shown; for the next page, use --offset 50` | Page with `--offset`, or raise `--limit`, which is 50 unless you set it. |
+| `100 of 640 methods shown; for more, raise --budget` | Raise `--budget` of `get-graph-closure`, up to 2000. |
+| `the graph starts from 2 of 5 roots; for the next roots, use --offset 2` | Page through the roots of `get-graph-closure` with `--offset`. |
+| `7 methods or outcomes left out because their dates or history can't be trusted` | Read [Capped dates](https://otherlode.dev/docs/server/dates#capped-dates). |
+| `2 instances have not listed all their dependencies yet, so rows can be missing` | Treat the list as incomplete. A library that isn't in it may still be in use. See [dependencies](https://otherlode.dev/docs/server/api#get-servicesservicedependencies). |
+
+## Wait for an answer
 
 The server answers `202` while it works out a result, and `429` over its rate
 limit. With `--wait`, the CLI waits as long as the server's `Retry-After` asks,

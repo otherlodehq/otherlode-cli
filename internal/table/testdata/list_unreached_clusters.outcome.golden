@@ -1,0 +1,7 @@
+METHODS  NEVER-LOADED CLASSES  ROOT KIND                  LOCATION  ROOT                          OUTCOME  CONDITION       OUTSIDE CALLER                           DESCRIPTOR
+2        0                     untaken_outcome            -:12      com.acme.Pay#charge           taken    mode == "card"  -                                        ()V
+1        0                     reached_from_hit           -:7       com.acme.Legacy#audit         -        -               -                                        ()V
+1        0                     called_from_outside_scope  -:5       com.acme.TaskonEvent#onEvent  -        -               callback_annotation org.acme.MyListener  ()V
+1        0                     called_from_outside_scope  -:5       com.acme.Taskrun#run          -        -               overrides_method java.lang.Runnable      ()V
+
+As of 2026-12-22 03:00 UTC.

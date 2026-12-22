@@ -36,7 +36,7 @@ const (
 )
 
 var globalFlags = []contract.Param{
-	{Name: "json", Type: contract.Boolean, Description: "Print an error as one JSON object on stderr, and print no wait lines."},
+	{Name: "json", Type: contract.Boolean, Description: "Print the server's JSON in a terminal too, print an error as one JSON object on stderr, and print no wait lines and no lines about missing rows."},
 	{Name: "key-stdin", Type: contract.Boolean, Description: "Read the read key from the first line of stdin and ignore OTHERLODE_READ_KEY."},
 	{Name: "wait", Type: contract.Boolean, Description: "Retry after the server's Retry-After, for up to 10 minutes in total, when it answers 202, 429 or 503."},
 }
@@ -152,6 +152,9 @@ func (t *Table) Lookup(name string) (*Command, bool) {
 // Commands returns the commands sorted by name.
 func (t *Table) Commands() []*Command { return t.cmds }
 
+// Operation returns the contract's operation ID.
+func (c *Command) Operation() string { return c.op.ID }
+
 // Summary returns the operation's one-line summary.
 func (c *Command) Summary() string { return c.op.Summary }
 
@@ -167,6 +170,26 @@ type Request struct {
 
 // Globals returns the global flags the arguments set.
 func (r *Request) Globals() Globals { return r.globals }
+
+// Offset returns the offset the request asks for, or 0.
+func (r *Request) Offset() int64 {
+	n, _ := strconv.ParseInt(r.query.Get("offset"), 10, 64)
+	return n
+}
+
+// Has reports whether the request sends the query parameter name.
+func (r *Request) Has(name string) bool { return r.query.Has(name) }
+
+// AtMaximum reports whether the request sends the largest value the contract
+// allows for the query parameter name.
+func (r *Request) AtMaximum(name string) bool {
+	for _, p := range r.cmd.op.Params {
+		if p.Name == name && p.Max != nil {
+			return r.query.Get(name) == strconv.FormatInt(*p.Max, 10)
+		}
+	}
+	return false
+}
 
 // Parse reads the command's flags from args. It returns ErrHelp when args
 // ask for help. Any other error is a usage error.

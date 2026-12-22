@@ -1,0 +1,5 @@
+KIND  CALLER              CALLEE                   NOTES    CALLER DESCRIPTOR  CALLEE DESCRIPTOR
+call  com.acme.Boot#main  com.acme.Cache#<clinit>  virtual  ()V                ()V
+call  com.acme.Boot#main  com.acme.Cache#get       virtual  ()V                ()V
+
+As of 2026-12-22 03:02 UTC.

@@ -1,0 +1,8 @@
+KIND      STATUS        ROOT                NOTES       DESCRIPTOR
+endpoint  never-called  GET /checkout       dead=false  -
+endpoint  never-called  GET /status         -           -
+endpoint  never-called  POST /loose         -           -
+method    live          com.acme.Boot#main  -           ()V
+method    live          com.acme.Job#run    -           ()V
+
+As of 2026-12-22 02:28 UTC.

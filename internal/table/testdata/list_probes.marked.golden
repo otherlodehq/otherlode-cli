@@ -1,0 +1,9 @@
+KIND               HITS  LAST HIT          FIRST KNOWN       LOCATION  CLASS           METHOD  OUTCOME  CONDITION OR PARAMETER  NOTES                    DESCRIPTOR
+method             0     -                 2026-12-22 03:02  -:104     com.acme.a.Kit  Make    -        -                       -                        ()V
+method             2     2026-12-22 03:02  2026-12-22 03:02  -:100     com.acme.a.Kit  build   -        -                       -                        (I)V
+optional_argument  1     2026-12-22 03:02  2026-12-22 03:02  -:100     com.acme.a.Kit  build   -        size                    -                        (I)V
+method             1     2026-12-22 03:02  2026-12-22 03:02  -:101     com.acme.a.Kit  copy    -        -                       generated_by=data_class  ()V
+method             0     -                 2026-12-22 03:02  -:103     com.acme.a.Kit  inl     -        -                       inline                   ()V
+method             0     -                 2026-12-22 03:02  -:102     com.acme.a.Kit  plumb   -        -                       unread_shape=case_class  ()V
+
+As of 2026-12-22 03:02 UTC. Watched since 2026-12-22 03:02 UTC.

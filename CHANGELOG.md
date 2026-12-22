@@ -9,12 +9,18 @@ This file records every notable change to the CLI, in the
 
 - **A command for each route of the server's read API**, named after the
   route's operation, such as `list-never-hit`. `--namespace` selects a
-  service in a namespace. A command prints the server's JSON on stdout.
+  service in a namespace. A command prints the server's JSON on stdout, or a
+  table when stdout is a terminal. A table's `NOTES` column names the fields
+  that weaken what a row says or withhold the claim.
+- **Lines about missing rows** on stderr, when an answer is one page of many,
+  a call graph is cut off, rows are left out because their dates or history
+  can't be trusted, or an instance hasn't listed all its dependencies yet.
 - **A read key from `OTHERLODE_READ_KEY` or `--key-stdin`**, never from an
   argument. The CLI never prints the key and sends it only to the server in
   `OTHERLODE_SERVER_URL`.
 - **`--wait`** asks again on a `202`, `429` or `503`, for up to 10 minutes.
-- **`--json`** writes an error as one JSON object on stderr.
+- **`--json`** prints the server's JSON in a terminal too, writes an error as
+  one JSON object on stderr, and writes nothing else there.
 - **Exit codes** that tell a usage error, a refused key, an answer to retry, a
   scope too large and an unknown service apart. The README lists them.
 

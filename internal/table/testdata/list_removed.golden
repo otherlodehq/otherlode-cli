@@ -1,0 +1,9 @@
+KIND        STOPPED           NAME                      DESCRIPTOR
+class       2026-12-22 00:28  com.acme.Gone             -
+class       2026-12-22 00:28  com.acme.Kept$1           -
+method      2026-12-22 00:28  com.acme.Kept#c           ()V
+method      2026-12-22 00:28  com.acme.Kept#c$lambda$0  ()V
+endpoint    2026-12-22 00:28  GET /gone                 -
+dependency  2026-12-22 00:28  org.example:alpha         -
+
+As of 2026-12-22 02:28 UTC.
