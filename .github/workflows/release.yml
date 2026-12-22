@@ -1,0 +1,190 @@
+name: release
+
+# A v*.*.* tag that scripts/release.sh pushed starts this workflow, and so does a run by hand on such a
+# tag (Run workflow, Use workflow from: the tag) for a tag pushed while Actions ran nothing. It refuses a
+# ref that is not a vX.Y.Z tag or does not match the declared version, runs the whole suite, builds
+# the archives, then creates the GitHub release with them. The workflow pins every action to a commit. Every checkout but the
+# otherlode.dev one in the docs job leaves no git credentials on disk.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: guard
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag, the version, the branch and the changelog
+        id: check
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$REF" in
+            refs/tags/v*) ;;
+            *) echo "::error::run this on a vX.Y.Z tag, not $REF"; exit 1 ;;
+          esac
+          code=$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TAG" || echo 000)
+          case "$code" in
+            404) ;;
+            200) echo "::error::$TAG already has a published GitHub release"; exit 1 ;;
+            *) echo "::error::could not check for a GitHub release of $TAG (HTTP $code): re-run the guard"; exit 1 ;;
+          esac
+          version=$(sed -n 's/^const version = "\(.*\)"$/\1/p' cmd/otherlode/version.go)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not equal v$version from cmd/otherlode/version.go"; exit 1
+          fi
+          case "$version" in
+            *-SNAPSHOT) echo "::error::version $version is a SNAPSHOT"; exit 1 ;;
+          esac
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::version $version is not X.Y.Z"; exit 1
+          fi
+          git fetch --no-tags origin master:refs/remotes/origin/master
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::the tagged commit $GITHUB_SHA is not on origin/master"; exit 1
+          fi
+          section=$(scripts/changelog-section.sh "$version")
+          if ! [[ "$section" =~ [^[:space:]] ]]; then
+            echo "::error::CHANGELOG.md has no non-empty '## [$version]' section"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: test
+    needs: guard
+    uses: ./.github/workflows/ci.yml
+
+  archives:
+    name: archives
+    needs: [guard, test]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - run: scripts/build-release.sh dist
+      - name: Check the archive for this machine
+        env:
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          set -euo pipefail
+          tar -xzf dist/otherlode_linux_amd64.tar.gz -C "$RUNNER_TEMP" otherlode
+          [ "$("$RUNNER_TEMP/otherlode" version)" = "otherlode $VERSION" ]
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archives
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # It replaces a draft made by hand for the tag and leaves a published release alone.
+  github-release:
+    name: github release
+    needs: [guard, archives]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the archives
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name archives --dir dist
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=${TAG#v}
+          (cd dist && sha256sum --check SHA256SUMS)
+          scripts/changelog-section.sh "$version" > release-notes.md
+
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | \"\(.id) \(.draft)\"")
+          while read -r id draft; do
+            [ -n "$id" ] || continue
+            if [ "$draft" = true ]; then
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+            else
+              echo "::error::a published release for $TAG already exists; nothing to do"; exit 1
+            fi
+          done <<< "$existing"
+
+          gh release create "$TAG" --verify-tag --title "otherlode $version" --notes-file release-notes.md dist/*
+
+  # Opens a pull request on otherlode.dev that copies docs/site/ into its
+  # /docs. It does nothing until the release environment's secret
+  # OTHERLODE_DEV_DOCS_TOKEN exists. Scope the token to otherlode.dev alone,
+  # and keep it out of the repository secrets.
+  docs:
+    name: sync docs to otherlode.dev
+    needs: github-release
+    runs-on: ubuntu-latest
+    environment: release
+    concurrency:
+      group: docs-sync
+      cancel-in-progress: false
+    steps:
+      - name: Check for the sync token
+        id: token
+        env:
+          TOKEN: ${{ secrets.OTHERLODE_DEV_DOCS_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::OTHERLODE_DEV_DOCS_TOKEN is not set, so the docs are not synced."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+      - if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: otherlodehq/otherlode.dev
+          token: ${{ secrets.OTHERLODE_DEV_DOCS_TOKEN }}
+          path: site
+      - name: Open the pull request
+        if: steps.token.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.OTHERLODE_DEV_DOCS_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        working-directory: site
+        run: scripts/sync-docs.sh cli "$GITHUB_WORKSPACE/source/docs/site" "otherlode-cli $TAG" "$TAG"

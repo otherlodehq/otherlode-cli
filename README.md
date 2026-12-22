@@ -15,15 +15,17 @@ There is one command for each route of Otherlode's
 
 ## Install
 
-Build it from a checkout. You need Go 1.26 or later.
+Download the archive for your system from the
+[latest release](https://github.com/otherlodehq/otherlode-cli/releases/latest)
+and put the `otherlode` binary on your `PATH`. With Go 1.26 or later, you can
+also run:
 
 ```sh
-go build ./cmd/otherlode
-./otherlode version
+go install go.otherlode.dev/cli/cmd/otherlode@latest
 ```
 
-The second command prints `otherlode 0.1.0-SNAPSHOT`. Move the `otherlode`
-binary to a folder on your `PATH`, so that the commands below work as written.
+[Get started](docs/site/start.md#install) lists the archives and shows how to
+check one.
 
 ## Get started
 
@@ -61,3 +63,7 @@ gofmt -l .
 go vet ./...
 go test ./...
 ```
+
+`go build ./cmd/otherlode` builds the command from a checkout.
+`scripts/release.sh X.Y.Z` cuts a release, and `--dry-run` only checks that it
+could.

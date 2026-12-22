@@ -67,7 +67,7 @@ func TestEveryCommandInTheDocsParses(t *testing.T) {
 		for _, m := range flagName.FindAllStringSubmatch(doc.text, -1) {
 			if !slices.ContainsFunc(table.Commands(), func(c *commands.Command) bool {
 				return strings.Contains(c.Help(), "  "+m[1]+" ")
-			}) && m[1] != "--flag" && m[1] != "--skill" {
+			}) && !slices.Contains([]string{"--flag", "--skill", "--dry-run"}, m[1]) {
 				t.Errorf("%s: no command takes %s", doc.path, m[1])
 			}
 		}

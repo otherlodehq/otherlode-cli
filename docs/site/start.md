@@ -8,14 +8,42 @@ order: 10
 
 ## Install
 
-Build it from a checkout of [the repository](https://github.com/otherlodehq/otherlode-cli). You need Go 1.26 or later.
+Download the archive for your system from the [latest release](https://github.com/otherlodehq/otherlode-cli/releases/latest):
+
+| System | Archive |
+| --- | --- |
+| macOS, Apple silicon | `otherlode_darwin_arm64.tar.gz` |
+| macOS, Intel | `otherlode_darwin_amd64.tar.gz` |
+| Linux, x86-64 | `otherlode_linux_amd64.tar.gz` |
+| Linux, ARM64 | `otherlode_linux_arm64.tar.gz` |
+| Windows, x86-64 | `otherlode_windows_amd64.zip` |
+| Windows, ARM64 | `otherlode_windows_arm64.zip` |
+
+On Linux with an x86-64 processor, for example:
 
 ```sh
-go build ./cmd/otherlode
+curl -fLO https://github.com/otherlodehq/otherlode-cli/releases/latest/download/otherlode_linux_amd64.tar.gz
+curl -fLO https://github.com/otherlodehq/otherlode-cli/releases/latest/download/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+tar -xzf otherlode_linux_amd64.tar.gz otherlode
 ./otherlode version
 ```
 
-Move the `otherlode` binary to a folder on your `PATH`.
+The third command prints `OK` after the archive's name. On macOS, use `shasum -a 256` in place of `sha256sum`. Move the `otherlode` binary to a folder on your `PATH`.
+
+With Go 1.26 or later, you can build it from source instead:
+
+```sh
+go install go.otherlode.dev/cli/cmd/otherlode@latest
+```
+
+### Check where an archive came from
+
+Each archive has a signed record of the commit and the workflow that built it. The [GitHub CLI](https://cli.github.com) checks it:
+
+```sh
+gh attestation verify otherlode_linux_amd64.tar.gz --repo otherlodehq/otherlode-cli
+```
 
 ## Set your key
 

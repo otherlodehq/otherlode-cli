@@ -23,5 +23,8 @@ This file records every notable change to the CLI, in the
   one JSON object on stderr, and writes nothing else there.
 - **Exit codes** that tell a usage error, a refused key, an answer to retry, a
   scope too large and an unknown service apart.
+- **Archives for Linux, macOS and Windows**, on x86-64 and ARM64, with a
+  SHA-256 list and a signed record of the build.
+- **A skill for coding agents**, which Claude Code also installs as a plugin.
 
 [Unreleased]: https://github.com/otherlodehq/otherlode-cli/commits/master
