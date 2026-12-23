@@ -5,6 +5,8 @@ This file records every notable change to the CLI, in the
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 
 - **A command for each route of the server's read API**, named after the
@@ -27,4 +29,5 @@ This file records every notable change to the CLI, in the
   SHA-256 list and a signed record of the build.
 - **A skill for coding agents**, which Claude Code also installs as a plugin.
 
-[Unreleased]: https://github.com/otherlodehq/otherlode-cli/commits/master
+[Unreleased]: https://github.com/otherlodehq/otherlode-cli/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/otherlodehq/otherlode-cli/releases/tag/v0.1.0
