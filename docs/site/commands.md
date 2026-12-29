@@ -22,7 +22,7 @@ There is one command for each route of the [read API](/docs/server/api), which d
 | Does another of your services run this method or class? | `list-hit-elsewhere` |
 | What have deploys removed? | `list-removed` |
 | What calls what? | `list-call-edges`, `list-class-call-edges`, `list-method-call-edges`, `list-graph-roots`, `get-graph-closure` |
-| Which tenant is this key for, and which server answered? | `whoami` |
+| Which tenant is this key for, and which server does it read? | `whoami` |
 
 The endpoint, parameter and dependency lists show every row unless you filter them. To see only the unused ones:
 

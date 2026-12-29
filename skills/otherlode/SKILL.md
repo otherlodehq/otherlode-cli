@@ -87,10 +87,11 @@ JSON, so write a long answer to a file and pick out the fields you need.
 ## What a row claims
 
 - **No rows is no claim.** A misspelled service, environment or version gives exit
-  code 6, but a misspelled class gives an empty list. `held_back` counts the code
-  with zero hits that the list leaves out: `counts_behind` can still turn into a
-  finding or a hit, so read again later. When `held_back` is `null`, read the
-  counts from `get-report`. A Kotlin function outside a class is
+  code 6, but a misspelled class gives an empty list. In `list-never-hit`,
+  `list-never-loaded`, `list-endpoints` and `list-dependencies`, `held_back` counts
+  the code with zero hits that is no finding: `counts_behind` can still turn into
+  one or into a hit, so read again later. When `held_back` is `null`, and for other
+  lists, read the counts from `get-report`. A Kotlin function outside a class is
   in a class such as `PayKt`, and a Scala object in `Pay$`, so try
   `--class-prefix com.acme.Pay`. `list-probes` leaves out generated and unread
   code unless you ask for it.

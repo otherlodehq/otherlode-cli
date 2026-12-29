@@ -3,6 +3,7 @@ package table
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -14,6 +15,8 @@ type Request struct {
 	NamedRoots bool
 	// MaxBudget is set when the request's budget is the largest allowed.
 	MaxBudget bool
+	// Status is the status the request keeps, or "" for every status.
+	Status string
 }
 
 type object map[string]json.RawMessage
@@ -46,7 +49,7 @@ func Missing(op string, body []byte, req Request) []string {
 	if n, _ := value[int64](o, "capped_hidden"); n > 0 && v.hidden != (noun{}) {
 		lines = append(lines, fmt.Sprintf("%d %s left out because %s dates or history can't be trusted", n, v.hidden.of(n), noun{"its", "their"}.of(n)))
 	}
-	if line := heldBackLine(o); line != "" {
+	if line := heldBackLine(o); line != "" && leavesHeldBackOut(op, req.Status) {
 		lines = append(lines, line)
 	}
 	complete, ok := value[bool](o, "listing_complete")
@@ -54,6 +57,17 @@ func Missing(op string, body []byte, req Request) []string {
 		lines = append(lines, fmt.Sprintf("%d %s not listed all %s dependencies yet, so rows can be missing", n, noun{"instance has", "instances have"}.of(n), noun{"its", "their"}.of(n)))
 	}
 	return lines
+}
+
+// Endpoints and dependencies held back are rows with a status of their own.
+func leavesHeldBackOut(op, status string) bool {
+	switch op {
+	case "list_endpoints":
+		return status == "never-called"
+	case "list_dependencies":
+		return slices.Contains([]string{"unused", "unloaded", "unreached", "no-live-reference"}, status)
+	}
+	return true
 }
 
 func heldBackLine(o object) string {

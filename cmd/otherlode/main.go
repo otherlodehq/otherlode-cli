@@ -252,6 +252,7 @@ func runCommand(ctx context.Context, env environment, r *reporter, c *commands.C
 	if !g.JSON {
 		missing = table.Missing(op, body, table.Request{
 			Offset: req.Offset(), NamedRoots: req.Has("root") || req.Has("cluster"), MaxBudget: req.AtMaximum("budget"),
+			Status: req.Value("status"),
 		})
 	}
 	if env.fetched != nil {

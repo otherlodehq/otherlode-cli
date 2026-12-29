@@ -387,3 +387,17 @@ func TestWhatWeakensOrWithholdsAClaimIsInTheTable(t *testing.T) {
 		}
 	}
 }
+
+func TestListServicesNotesTheCountsBehindOfEachFinding(t *testing.T) {
+	out, ok := Render("list_services", []byte(`{"services":[{"name":"shop","findings":{"status":"ready","methods":{"never_hit":0,"counts_behind":3},"classes":{"never_loaded":0,"counts_behind":0}}}],"not_tracked_services":[]}`), func(s string) string { return s })
+	if !ok || !strings.Contains(out, "counts_behind=3") || strings.Contains(out, "counts_behind=0") {
+		t.Errorf("ok=%v\n%s", ok, out)
+	}
+}
+
+func TestListHitElsewhereShowsEachServiceAndItsLastHit(t *testing.T) {
+	out, ok := Render("list_hit_elsewhere", []byte(`{"services":[{"namespace":null,"name":"billing","last_hit_at":"2026-12-28T22:18:37Z"}]}`), func(s string) string { return s })
+	if !ok || !strings.Contains(out, "billing") || !strings.Contains(out, "2026-12-28 22:18") {
+		t.Errorf("ok=%v\n%s", ok, out)
+	}
+}
