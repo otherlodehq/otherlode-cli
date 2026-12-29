@@ -5,6 +5,8 @@ This file records every notable change to the CLI, in the
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
 ### Added
 
 - **`list-hit-elsewhere`** names your other services that ran a method, or any method of a class.
@@ -42,5 +44,6 @@ This file records every notable change to the CLI, in the
   SHA-256 list and a signed record of the build.
 - **A skill for coding agents**, which Claude Code also installs as a plugin.
 
-[Unreleased]: https://github.com/otherlodehq/otherlode-cli/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/otherlodehq/otherlode-cli/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/otherlodehq/otherlode-cli/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/otherlodehq/otherlode-cli/releases/tag/v0.1.0
