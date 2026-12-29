@@ -20,6 +20,15 @@ To count findings, read `total` and ask for one row:
 otherlode list-never-hit --service shop --environment prod --kind method --limit 1 --json | jq .total
 ```
 
+A total of 0 can also mean that Otherlode is still waiting for counts, as after a deploy. In a CI check, read `held_back` too, which `list-never-hit`, `list-never-loaded`, `list-endpoints` and `list-dependencies` answer:
+
+```sh
+otherlode list-never-hit --service shop --environment prod --wait --json > never-hit.json
+jq -e '.held_back != null and .held_back.counts_behind == 0' never-hit.json
+```
+
+`jq` exits with 1 when the list isn't settled, so the step fails and you can run it again later. `held_back` is `null` when the read isn't from a [scope that Otherlode keeps ready](/docs/server/how-it-works#which-scopes-have-a-snapshot).
+
 ## Wait for an answer
 
 The server answers `202` or `503` while it can't give a result yet, and `429` over its [rate limit](/docs/server/api#rate-limit). With `--wait`, the command waits as long as the server asks, or 5 seconds when it doesn't say, and asks again. It prints a line to stderr each time, such as `otherlode: rate limit exceeded; retrying in 9 s`.

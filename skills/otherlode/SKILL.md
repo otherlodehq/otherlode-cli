@@ -51,10 +51,12 @@ it answers faster.
 | Which optional parameters does no caller pass? | `otherlode list-optional-parameters --service shop --environment prod --status never-supplied` |
 | What ran before, but not in the last 30 days? | `otherlode list-stale-hit --service shop --environment prod` |
 | Did this class's code run, and when last? | `otherlode list-probes --service shop --environment prod --class 'com.acme.Pay'` |
+| Does another service run this method or class? | `otherlode list-hit-elsewhere --service shop --class 'com.acme.Pay'`, with `--method-name` and `--method-descriptor` for one method |
 | Which methods refer to this one, and which does it refer to? | `otherlode list-method-call-edges --service shop --environment prod --class 'com.acme.Pay' --method-name charge --method-descriptor '()V'` |
 
 `otherlode help` lists every command, and `otherlode help list-never-hit` gives
-the flags of one. `--class-prefix com.acme.billing.` narrows most lists.
+the flags of one. `--class-prefix com.acme.billing.` or `--class-contains billing`
+narrows most lists.
 
 Copy the values of `--class`, `--method-name` and `--method-descriptor` exactly
 from `class_name`, `method_name` and `method_descriptor` in a row, in single
@@ -84,9 +86,11 @@ JSON, so write a long answer to a file and pick out the fields you need.
 
 ## What a row claims
 
-- **No rows is no claim.** A misspelled service gives exit code 6, but a
-  misspelled class or environment gives an empty list. `watched_since` is `null`
-  when the service has no such environment. A Kotlin function outside a class is
+- **No rows is no claim.** A misspelled service, environment or version gives exit
+  code 6, but a misspelled class gives an empty list. `held_back` counts the code
+  with zero hits that the list leaves out: `counts_behind` can still turn into a
+  finding or a hit, so read again later. When `held_back` is `null`, read the
+  counts from `get-report`. A Kotlin function outside a class is
   in a class such as `PayKt`, and a Scala object in `Pay$`, so try
   `--class-prefix com.acme.Pay`. `list-probes` leaves out generated and unread
   code unless you ask for it.
@@ -135,7 +139,8 @@ code. Check these, and tell the user what you found:
 - **Uses without a call.** Reflection, Java serialisation, and frameworks that
   read a method without calling it, such as a Spring `@Bean` method.
 - **Other users of the code**: another service that shares the module, or anyone
-  who depends on it as a library.
+  who depends on it as a library. `list-hit-elsewhere` names the services of the
+  same tenant that ran it.
 - **Code that runs as the process stops.** Its last counts can be lost, so a
   shutdown hook can read as never hit.
 

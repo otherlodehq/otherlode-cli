@@ -405,6 +405,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "name": "known_for_days",
             "in": "query",
             "description": "Keep only code known for at least this many days. A request with it is read live, and a live read can answer 422, 503 or 504.",
@@ -515,6 +518,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "name": "known_for_days",
@@ -637,6 +643,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -748,6 +757,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -869,6 +881,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -995,6 +1010,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -1083,6 +1101,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -1178,6 +1199,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -1250,6 +1274,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -1329,6 +1356,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -1401,6 +1431,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/KnownForDays"
@@ -1483,6 +1516,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/KnownForDays"
           },
           {
@@ -1558,6 +1594,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/KnownForDays"
@@ -1640,6 +1679,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/KnownForDays"
           },
           {
@@ -1715,6 +1757,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -1794,6 +1839,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -1866,6 +1914,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -1945,6 +1996,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -2017,6 +2071,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2094,6 +2151,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2182,6 +2242,14 @@
             "name": "class_prefix",
             "in": "query",
             "description": "Keep the class rows and method rows whose class name starts with this prefix. A prefix drops every endpoint and dependency row.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the class rows and method rows whose class name holds this text, in any letter case. A $ in either reads as a dot. It drops every endpoint and dependency row.",
             "schema": {
               "type": "string"
             }
@@ -2276,6 +2344,14 @@
             "name": "class_prefix",
             "in": "query",
             "description": "Keep the class rows and method rows whose class name starts with this prefix. A prefix drops every endpoint and dependency row.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the class rows and method rows whose class name holds this text, in any letter case. A $ in either reads as a dot. It drops every endpoint and dependency row.",
             "schema": {
               "type": "string"
             }
@@ -2419,6 +2495,14 @@
             "name": "class_prefix",
             "in": "query",
             "description": "Keep the endpoints whose handler class name starts with this prefix. An endpoint with no known handler never matches.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the endpoints whose handler class name holds this text, in any letter case. A $ in either reads as a dot. An endpoint with no known handler never matches.",
             "schema": {
               "type": "string"
             }
@@ -2573,6 +2657,14 @@
             }
           },
           {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the endpoints whose handler class name holds this text, in any letter case. A $ in either reads as a dot. An endpoint with no known handler never matches.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "$ref": "#/components/parameters/KnownForDays"
           },
           {
@@ -2662,6 +2754,9 @@
           },
           {
             "$ref": "#/components/parameters/ClassPrefix"
+          },
+          {
+            "$ref": "#/components/parameters/ClassContains"
           },
           {
             "$ref": "#/components/parameters/Limit"
@@ -2755,6 +2850,9 @@
             "$ref": "#/components/parameters/ClassPrefix"
           },
           {
+            "$ref": "#/components/parameters/ClassContains"
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -2829,6 +2927,14 @@
             "name": "class_prefix",
             "in": "query",
             "description": "Keep the clusters whose root's class name starts with this prefix.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the clusters whose root's class name holds this text, in any letter case. A $ in either reads as a dot.",
             "schema": {
               "type": "string"
             }
@@ -2926,6 +3032,14 @@
             }
           },
           {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the clusters whose root's class name holds this text, in any letter case. A $ in either reads as a dot.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "known_for_days",
             "in": "query",
             "description": "Keep only code known for at least this many days. A request with it is read live, and a live read can answer 422, 503 or 504.",
@@ -3015,6 +3129,14 @@
             }
           },
           {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the edges whose caller's class name holds this text, in any letter case. A $ in either reads as a dot.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "$ref": "#/components/parameters/Limit"
           },
           {
@@ -3092,6 +3214,14 @@
             "name": "class_prefix",
             "in": "query",
             "description": "Keep the edges whose caller's class name starts with this prefix.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class_contains",
+            "in": "query",
+            "description": "Keep the edges whose caller's class name holds this text, in any letter case. A $ in either reads as a dot.",
             "schema": {
               "type": "string"
             }
@@ -3513,6 +3643,155 @@
           },
           "504": {
             "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/services/{service}/hit-elsewhere": {
+      "get": {
+        "operationId": "list_hit_elsewhere",
+        "summary": "Lists the tenant's other tracked services with a recorded hit of a method that has this class, name and descriptor, or, with class alone, of any method of the class. The names match; the code can differ.",
+        "externalDocs": {
+          "url": "https://otherlode.dev/docs/server/api#get-servicesservicehit-elsewhere"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Service"
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "required": true,
+            "description": "The class, matched exactly.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "method_name",
+            "in": "query",
+            "description": "The method's name, matched exactly. Send it with method_descriptor, or leave both out.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "method_descriptor",
+            "in": "query",
+            "description": "The method's JVM descriptor, matched exactly. Send it with method_name, or leave both out.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HitElsewhereResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/namespaces/{namespace}/services/{service}/hit-elsewhere": {
+      "get": {
+        "operationId": "list_hit_elsewhere_in_namespace",
+        "summary": "Lists the tenant's other tracked services with a recorded hit of a method that has this class, name and descriptor, or, with class alone, of any method of the class. The names match; the code can differ.",
+        "externalDocs": {
+          "url": "https://otherlode.dev/docs/server/api#get-servicesservicehit-elsewhere"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Namespace"
+          },
+          {
+            "$ref": "#/components/parameters/Service"
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "required": true,
+            "description": "The class, matched exactly.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "method_name",
+            "in": "query",
+            "description": "The method's name, matched exactly. Send it with method_descriptor, or leave both out.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "method_descriptor",
+            "in": "query",
+            "description": "The method's JVM descriptor, matched exactly. Send it with method_name, or leave both out.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HitElsewhereResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         }
       }
@@ -4496,7 +4775,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Keep the dependencies with this status. unused keeps unloaded, unreferenced, unreached and no-live-reference.",
+            "description": "Keep the dependencies with this status. unused keeps unloaded and unreached.",
             "schema": {
               "type": "string",
               "enum": [
@@ -4598,7 +4877,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Keep the dependencies with this status. unused keeps unloaded, unreferenced, unreached and no-live-reference.",
+            "description": "Keep the dependencies with this status. unused keeps unloaded and unreached.",
             "schema": {
               "type": "string",
               "enum": [
@@ -4902,6 +5181,14 @@
           "type": "string"
         }
       },
+      "ClassContains": {
+        "name": "class_contains",
+        "in": "query",
+        "description": "Keep rows whose class name holds this text, in any letter case. A $ in either reads as a dot.",
+        "schema": {
+          "type": "string"
+        }
+      },
       "KnownForDays": {
         "name": "known_for_days",
         "in": "query",
@@ -4966,7 +5253,7 @@
         }
       },
       "NotFound": {
-        "description": "The tenant has no such service, or the service holds no slot of the service cap.",
+        "description": "The tenant has no such service, or the service holds no slot of the service cap. Or the service never reported from the environment named, or that environment is past its environment cap, or no stored run in scope has the version named.",
         "content": {
           "application/json": {
             "schema": {
@@ -6322,6 +6609,16 @@
             "format": "int64",
             "description": "Instances with an in-scope run that has not sent its whole dependency listing."
           },
+          "held_back": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeldBack"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "as_of": {
             "type": "string",
             "format": "date-time",
@@ -6339,6 +6636,7 @@
           "watched_since",
           "listing_complete",
           "instances_awaiting_listing",
+          "held_back",
           "as_of",
           "from_snapshot"
         ],
@@ -6942,6 +7240,16 @@
             "format": "date-time",
             "description": "When the service first reported in the scoped environment. With no environment, the earliest across the environments. Null when nothing matches."
           },
+          "held_back": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeldBack"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "as_of": {
             "type": "string",
             "format": "date-time",
@@ -6958,6 +7266,7 @@
           "capped_hidden",
           "days",
           "watched_since",
+          "held_back",
           "as_of",
           "from_snapshot"
         ],
@@ -7161,6 +7470,10 @@
       "FindingsDependencies": {
         "type": "object",
         "properties": {
+          "known": {
+            "type": "integer",
+            "format": "int64"
+          },
           "unloaded": {
             "type": "integer",
             "format": "int64"
@@ -7177,6 +7490,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "counts_behind": {
+            "type": "integer",
+            "format": "int64"
+          },
           "listing_complete": {
             "type": "boolean",
             "description": "False while some in-scope run has not sent its whole dependency listing, so a list can miss entries."
@@ -7188,10 +7505,12 @@
           }
         },
         "required": [
+          "known",
           "unloaded",
           "unreferenced",
           "unreached",
           "no_live_reference",
+          "counts_behind",
           "listing_complete",
           "instances_awaiting_listing"
         ],
@@ -7984,6 +8303,42 @@
         ],
         "additionalProperties": false
       },
+      "HeldBack": {
+        "type": "object",
+        "properties": {
+          "counts_behind": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "without_evidence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "required": [
+          "counts_behind",
+          "without_evidence"
+        ],
+        "additionalProperties": false
+      },
+      "HitElsewhereResponse": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceHit"
+            }
+          }
+        },
+        "required": [
+          "services"
+        ],
+        "additionalProperties": false
+      },
       "Instance": {
         "type": "object",
         "properties": {
@@ -8352,26 +8707,46 @@
       "NeverCalledCount": {
         "type": "object",
         "properties": {
+          "known": {
+            "type": "integer",
+            "format": "int64"
+          },
           "never_called": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "counts_behind": {
             "type": "integer",
             "format": "int64"
           }
         },
         "required": [
-          "never_called"
+          "known",
+          "never_called",
+          "counts_behind"
         ],
         "additionalProperties": false
       },
       "NeverHitCount": {
         "type": "object",
         "properties": {
+          "known": {
+            "type": "integer",
+            "format": "int64"
+          },
           "never_hit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "counts_behind": {
             "type": "integer",
             "format": "int64"
           }
         },
         "required": [
-          "never_hit"
+          "known",
+          "never_hit",
+          "counts_behind"
         ],
         "additionalProperties": false
       },
@@ -8636,6 +9011,16 @@
             "format": "date-time",
             "description": "When the service first reported in the scoped environment. With no environment, the earliest across the environments. Null when nothing matches."
           },
+          "held_back": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeldBack"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "as_of": {
             "type": "string",
             "format": "date-time",
@@ -8651,6 +9036,7 @@
           "total",
           "capped_hidden",
           "watched_since",
+          "held_back",
           "as_of",
           "from_snapshot"
         ],
@@ -8799,13 +9185,28 @@
       "NeverLoadedCount": {
         "type": "object",
         "properties": {
+          "declared": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "loaded": {
+            "type": "integer",
+            "format": "int64"
+          },
           "never_loaded": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "counts_behind": {
             "type": "integer",
             "format": "int64"
           }
         },
         "required": [
-          "never_loaded"
+          "declared",
+          "loaded",
+          "never_loaded",
+          "counts_behind"
         ],
         "additionalProperties": false
       },
@@ -8823,6 +9224,16 @@
             "format": "int64",
             "description": "The number of matching rows across every page."
           },
+          "held_back": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeldBack"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "as_of": {
             "type": "string",
             "format": "date-time",
@@ -8836,6 +9247,7 @@
         "required": [
           "classes",
           "total",
+          "held_back",
           "as_of",
           "from_snapshot"
         ],
@@ -10430,6 +10842,10 @@
               "skipped": {
                 "type": "integer",
                 "format": "int64"
+              },
+              "counts_behind": {
+                "type": "integer",
+                "format": "int64"
               }
             },
             "required": [
@@ -10442,7 +10858,8 @@
               "unreported",
               "failed_to_load",
               "failed_to_initialize",
-              "skipped"
+              "skipped",
+              "counts_behind"
             ],
             "additionalProperties": false
           },
@@ -10706,6 +11123,30 @@
           "watched_since",
           "environments",
           "not_tracked_environments"
+        ],
+        "additionalProperties": false
+      },
+      "ServiceHit": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "last_hit_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "last_hit_at"
         ],
         "additionalProperties": false
       },
@@ -11558,10 +11999,15 @@
           "with_never_hit_outcome": {
             "type": "integer",
             "format": "int64"
+          },
+          "counts_behind": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
-          "with_never_hit_outcome"
+          "with_never_hit_outcome",
+          "counts_behind"
         ],
         "additionalProperties": false
       }

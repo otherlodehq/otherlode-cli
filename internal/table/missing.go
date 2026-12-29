@@ -3,6 +3,7 @@ package table
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // Request is what decides how a person can ask for the rows a response left
@@ -45,11 +46,29 @@ func Missing(op string, body []byte, req Request) []string {
 	if n, _ := value[int64](o, "capped_hidden"); n > 0 && v.hidden != (noun{}) {
 		lines = append(lines, fmt.Sprintf("%d %s left out because %s dates or history can't be trusted", n, v.hidden.of(n), noun{"its", "their"}.of(n)))
 	}
+	if line := heldBackLine(o); line != "" {
+		lines = append(lines, line)
+	}
 	complete, ok := value[bool](o, "listing_complete")
 	if n, _ := value[int64](o, "instances_awaiting_listing"); ok && !complete && n > 0 {
 		lines = append(lines, fmt.Sprintf("%d %s not listed all %s dependencies yet, so rows can be missing", n, noun{"instance has", "instances have"}.of(n), noun{"its", "their"}.of(n)))
 	}
 	return lines
+}
+
+func heldBackLine(o object) string {
+	held, _ := value[object](o, "held_back")
+	var parts []string
+	if n, _ := value[int64](held, "counts_behind"); n > 0 {
+		parts = append(parts, fmt.Sprintf("%d with counts behind", n))
+	}
+	if n, _ := value[int64](held, "without_evidence"); n > 0 {
+		parts = append(parts, fmt.Sprintf("%d without evidence", n))
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return "not listed in this scope: " + strings.Join(parts, ", ")
 }
 
 func (n noun) of(count int64) string {

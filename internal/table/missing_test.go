@@ -45,6 +45,12 @@ func TestMissing(t *testing.T) {
 		{"no count of the instances that have not listed", "list_dependencies", body("dependencies", 1, `,"total":1,"listing_complete":false`), Request{}, nil},
 		{"a null count of the instances that have not listed", "list_dependencies", body("dependencies", 1, `,"total":1,"listing_complete":false,"instances_awaiting_listing":null`), Request{}, nil},
 
+		{"counts behind and code without evidence", "list_never_hit", body("rows", 0, `,"total":0,"held_back":{"counts_behind":3,"without_evidence":2}`), Request{}, []string{"not listed in this scope: 3 with counts behind, 2 without evidence"}},
+		{"counts behind alone", "list_never_loaded", body("classes", 1, `,"total":1,"held_back":{"counts_behind":1,"without_evidence":null}`), Request{}, []string{"not listed in this scope: 1 with counts behind"}},
+		{"code without evidence alone", "list_endpoints", body("endpoints", 1, `,"total":1,"held_back":{"counts_behind":0,"without_evidence":4}`), Request{}, []string{"not listed in this scope: 4 without evidence"}},
+		{"nothing held back", "list_endpoints", body("endpoints", 1, `,"total":1,"held_back":{"counts_behind":0,"without_evidence":0}`), Request{}, nil},
+		{"held back not counted in a live read", "list_endpoints", body("endpoints", 1, `,"total":1,"held_back":null`), Request{}, nil},
+
 		{"every reason", "list_dependencies", body("dependencies", 1, `,"total":4,"capped_hidden":3,"listing_complete":false,"instances_awaiting_listing":2`), Request{}, []string{
 			"1 of 4 rows shown; for the next page, use --offset 1",
 			"3 rows left out because their dates or history can't be trusted",

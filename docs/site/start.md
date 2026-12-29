@@ -54,7 +54,7 @@ export OTHERLODE_READ_KEY=otl_...
 otherlode whoami
 ```
 
-It prints the name of your tenant. If it says `unauthorized`, the key is mistyped, expired or revoked. To keep the key out of the environment, see [Configuration](configuration#pass-the-key-on-stdin).
+It prints the name of your tenant and the server that answered. If it says `unauthorized`, the key is mistyped, expired or revoked. To keep the key out of the environment, see [Configuration](configuration#pass-the-key-on-stdin).
 
 ## Read a service
 

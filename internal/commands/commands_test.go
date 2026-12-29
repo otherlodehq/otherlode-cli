@@ -24,6 +24,7 @@ var wantNames = []string{
 	"list-failed-to-initialize",
 	"list-failed-to-load",
 	"list-graph-roots",
+	"list-hit-elsewhere",
 	"list-instances",
 	"list-method-call-edges",
 	"list-never-hit",

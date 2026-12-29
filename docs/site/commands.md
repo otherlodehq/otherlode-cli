@@ -19,9 +19,10 @@ There is one command for each route of the [read API](/docs/server/api), which d
 | Which endpoints, optional parameters and libraries are unused? | `list-endpoints`, `list-optional-parameters`, `list-dependencies` |
 | Which classes are broken, missing or unreadable? They aren't dead code. | `list-failed-to-load`, `list-failed-to-initialize`, `list-absent-references`, `list-unclassified` |
 | What ran, and how often? | `list-probes`, `list-classes`, `list-instances` |
+| Does another of your services run this method or class? | `list-hit-elsewhere` |
 | What have deploys removed? | `list-removed` |
 | What calls what? | `list-call-edges`, `list-class-call-edges`, `list-method-call-edges`, `list-graph-roots`, `get-graph-closure` |
-| Which tenant is this key for? | `whoami` |
+| Which tenant is this key for, and which server answered? | `whoami` |
 
 The endpoint, parameter and dependency lists show every row unless you filter them. To see only the unused ones:
 
@@ -44,6 +45,25 @@ otherlode list-dependencies --service shop --status unused
 | `--active-within-days` | Only runs that reported in the last so many days. |
 
 A read of one environment, with no version and no number of days, is the fastest. Otherlode [keeps it ready](/docs/server/how-it-works#which-scopes-have-a-snapshot).
+
+## Narrow a list
+
+Most lists of classes, methods and clusters take `--class-contains`, which keeps the class names that hold your text in any letter case, and `--class-prefix`, which keeps the ones that start with it exactly. `otherlode help <command>` shows whether a command takes them.
+
+```sh
+otherlode list-never-hit --service shop --class-contains checkout
+```
+
+## Check a shared library
+
+A method that never ran in one service can run in another that uses the same library. `list-hit-elsewhere` names your other services that ran a method, with the time each last did. Without a method, it answers for any method of the class:
+
+```sh
+otherlode list-hit-elsewhere --service shop --class 'com.acme.Cart' --method-name add --method-descriptor '(Lcom/acme/Item;)V'
+otherlode list-hit-elsewhere --service shop --class 'com.acme.Cart'
+```
+
+Copy the values from a row's `class_name`, `method_name` and `method_descriptor` in the JSON.
 
 ## Page through a list
 

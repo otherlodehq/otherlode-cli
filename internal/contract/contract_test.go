@@ -51,8 +51,8 @@ func TestShape(t *testing.T) {
 			t.Errorf("%s is at %s, want %s", id, got, want)
 		}
 	}
-	if base != 25 {
-		t.Errorf("the contract has %d base operations, want 25; update the command list in the tests", base)
+	if base != 26 {
+		t.Errorf("the contract has %d base operations, want 26; update the command list in the tests", base)
 	}
 	ops, err := Load()
 	if err != nil {

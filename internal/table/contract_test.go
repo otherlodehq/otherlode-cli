@@ -203,6 +203,7 @@ const (
 	labelOnly      = "a label for the field that the table shows"
 	noOutcomeShown = "the table makes no statement about a branch outcome"
 	otherCluster   = "names a cluster that list-unreached-clusters shows with its qualifiers"
+	judgedCode     = "how much code the findings were judged from; get-report shows it"
 	noHitsShown    = "the table makes no statement about whether the caller or the callee ran"
 )
 
@@ -260,6 +261,8 @@ func endpointNotShown(at string) map[string]string {
 var notShown = map[string]map[string]string{
 	"whoami": {"agent": "says what kind of key made the request"},
 	"list_services": {
+		"services[].findings.methods.known": judgedCode, "services[].findings.classes.declared": judgedCode, "services[].findings.classes.loaded": judgedCode,
+		"services[].findings.endpoints.known": judgedCode, "services[].findings.dependencies.known": judgedCode,
 		"services[].findings.platforms": "the platforms of the runs; every count stands on either",
 	},
 	"list_instances": {
@@ -399,6 +402,7 @@ func TestEveryFieldOfTheContractIsShownOrListedWithAReason(t *testing.T) {
 		if read == nil {
 			read = []string{"total", "watched_since", "as_of"}
 		}
+		read = append(slices.Clone(read), "held_back.counts_behind", "held_back.without_evidence")
 		used := map[string]bool{}
 		d.fields(d.responses[id], "", func(path string, array bool) bool {
 			name := path[strings.LastIndexAny(path, ".")+1:]

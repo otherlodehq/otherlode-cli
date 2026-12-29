@@ -42,6 +42,7 @@ list-call-edges
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -68,6 +69,7 @@ list-classes
   --class string
   --routed boolean
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -98,6 +100,7 @@ list-endpoints
   --framework string
   --outside string enum=exclude|only
   --class-prefix string
+  --class-contains string
   --known-for-days integer
   --limit integer
   --offset integer
@@ -111,6 +114,7 @@ list-failed-to-initialize
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -123,6 +127,7 @@ list-failed-to-load
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -139,6 +144,15 @@ list-graph-roots
   --search string
   --limit integer
   --offset integer
+  --json boolean
+  --key-stdin boolean
+  --wait boolean
+list-hit-elsewhere
+  --service string required
+  --namespace string
+  --class string required
+  --method-name string
+  --method-descriptor string
   --json boolean
   --key-stdin boolean
   --wait boolean
@@ -174,6 +188,7 @@ list-never-hit
   --kind string enum=method|branch
   --routine string enum=exclude|include
   --class-prefix string
+  --class-contains string
   --known-for-days integer
   --limit integer
   --offset integer
@@ -187,6 +202,7 @@ list-never-initialized
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --known-for-days integer
   --limit integer
   --offset integer
@@ -200,6 +216,7 @@ list-never-instantiated
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --known-for-days integer
   --limit integer
   --offset integer
@@ -213,6 +230,7 @@ list-never-loaded
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -226,6 +244,7 @@ list-optional-parameters
   --active-within-days integer
   --status string enum=all|never-supplied|always-supplied
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -243,6 +262,7 @@ list-probes
   --include-generated boolean
   --include-unread boolean
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -255,6 +275,7 @@ list-removed
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -275,6 +296,7 @@ list-stale-hit
   --kind string enum=method|branch
   --order string enum=last_hit|class
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -287,6 +309,7 @@ list-unclassified
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --limit integer
   --offset integer
   --json boolean
@@ -299,6 +322,7 @@ list-unreached-clusters
   --version string
   --active-within-days integer
   --class-prefix string
+  --class-contains string
   --known-for-days integer
   --limit integer
   --offset integer
