@@ -45,7 +45,7 @@ it answers faster.
 | Which methods and branches never ran? | `otherlode list-never-hit --service shop --environment prod` |
 | Which groups of code would go together? | `otherlode list-unreached-clusters --service shop --environment prod` |
 | Which endpoints got no request? | `otherlode list-endpoints --service shop --environment prod --status never-called --outside exclude` |
-| Which dependencies show no live use? | `otherlode list-dependencies --service shop --environment prod --status unused` |
+| Which dependencies were never loaded, or are referenced only from code that never ran? | `otherlode list-dependencies --service shop --environment prod --status unused` |
 | Which classes never loaded? | `otherlode list-never-loaded --service shop --environment prod` |
 | Which classes loaded and were never used? | `otherlode list-never-initialized --service shop --environment prod` and `otherlode list-never-instantiated --service shop --environment prod` |
 | Which optional parameters does no caller pass? | `otherlode list-optional-parameters --service shop --environment prod --status never-supplied` |
@@ -111,10 +111,11 @@ JSON, so write a long answer to a file and pick out the fields you need.
   - `callers_not_recorded`: a Go function that may have callers Otherlode
     doesn't know.
   - `reached_from_hit`: running code refers to the root. Don't treat it as dead.
-- **An unused dependency may still run.** The status is about references from
-  the user's own code. Another library may need it, or a service lookup may find
-  it, as with a JDBC driver. In Go, a module that only another dependency imports
-  reads `unreferenced`. Check the build's dependency tree before you remove one.
+- **A dependency with no live reference may still run.** The status is about
+  references from the user's own code. Another library may need it, or a service
+  lookup may find it, as with a JDBC driver. In Go, a module that only another
+  dependency imports reads `unreferenced`. Check the build's dependency tree
+  before you remove one.
 - **No callers in the call graph** doesn't mean that nothing calls the method.
   Calls from frameworks, libraries and reflection aren't recorded.
 - **`list-failed-to-load` and `list-failed-to-initialize`** list faults in the
