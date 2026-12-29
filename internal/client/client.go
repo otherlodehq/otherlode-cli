@@ -267,6 +267,14 @@ func (c *Client) fetch(ctx context.Context, target string, wait bool) ([]byte, *
 func (c *Client) hint(err *Error, wait bool) string {
 	status := err.Status
 	switch {
+	case status == http.StatusNotFound && err.Message == "service not tracked":
+		return `The name is right, but Otherlode does not track this service. Run "otherlode list-services" to see the ones it tracks.`
+	case status == http.StatusNotFound && err.Message == "environment not tracked":
+		return `The name is right, but Otherlode does not track this environment. Run "otherlode list-services" to see the ones it tracks.`
+	case status == http.StatusNotFound && err.Message == "environment not found":
+		return `Run "otherlode list-services" to check the environment's name.`
+	case status == http.StatusNotFound && err.Message == "version not found":
+		return `Run "otherlode list-instances" to see the latest version each instance ran.`
 	case status == http.StatusNotFound:
 		return `Run "otherlode list-services" to check the name; a service with a namespace needs --namespace.`
 	case status == http.StatusUnauthorized && c.KeySource == KeyStdin:
