@@ -268,13 +268,13 @@ func (c *Client) hint(err *Error, wait bool) string {
 	status := err.Status
 	switch {
 	case status == http.StatusNotFound && err.Message == "service not tracked":
-		return "The name is right. The tenant has more services than its plan tracks, and this one is not tracked."
+		return `The name is right, but Otherlode does not track this service. Run "otherlode list-services" to see the ones it tracks.`
 	case status == http.StatusNotFound && err.Message == "environment not tracked":
-		return "The name is right. The service reports from more environments than Otherlode tracks."
+		return `The name is right, but Otherlode does not track this environment. Run "otherlode list-services" to see the ones it tracks.`
 	case status == http.StatusNotFound && err.Message == "environment not found":
-		return `Run "otherlode list-services" to see the environments the service reports from.`
+		return `Run "otherlode list-services" to check the environment's name.`
 	case status == http.StatusNotFound && err.Message == "version not found":
-		return `Run "otherlode list-instances" for the service to see the versions that reported.`
+		return `Run "otherlode list-instances" to see the latest version each instance ran.`
 	case status == http.StatusNotFound:
 		return `Run "otherlode list-services" to check the name; a service with a namespace needs --namespace.`
 	case status == http.StatusUnauthorized && c.KeySource == KeyStdin:
