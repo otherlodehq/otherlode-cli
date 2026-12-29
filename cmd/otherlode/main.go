@@ -242,6 +242,9 @@ func runCommand(ctx context.Context, env environment, r *reporter, c *commands.C
 	out, op := append(body, '\n'), c.Operation()
 	if env.stdoutTTY && !g.JSON {
 		if tables, ok := table.Render(op, body, client.Redactor(key)); ok {
+			if op == "whoami" {
+				tables += "\nServer: " + base + "\n"
+			}
 			out = []byte(tables)
 		}
 	}
@@ -249,6 +252,7 @@ func runCommand(ctx context.Context, env environment, r *reporter, c *commands.C
 	if !g.JSON {
 		missing = table.Missing(op, body, table.Request{
 			Offset: req.Offset(), NamedRoots: req.Has("root") || req.Has("cluster"), MaxBudget: req.AtMaximum("budget"),
+			Status: req.Value("status"),
 		})
 	}
 	if env.fetched != nil {

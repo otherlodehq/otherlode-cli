@@ -202,7 +202,8 @@ var views = map[string]view{
 			ifAny(field("DEPENDENCIES WITH NO LIVE REFERENCE", "findings.dependencies.no_live_reference")),
 			ifAny(date("FINDINGS AS OF", "findings.as_of")),
 			ifAny(date("FINDINGS LAST FAILED", "findings.last_failed_at")),
-			notes("!dependencies.listing_complete", "dependencies.instances_awaiting_listing").under("findings."),
+			notes("methods.counts_behind", "branch_sites.counts_behind", "classes.counts_behind", "endpoints.counts_behind", "dependencies.counts_behind",
+				"!dependencies.listing_complete", "dependencies.instances_awaiting_listing").under("findings."),
 			{header: "ENVIRONMENTS", paths: []string{"watched_since", "environments[].name", "environments[].watched_since"}, cell: environments, date: true},
 			ifAny(list("NOT TRACKED ENVIRONMENTS", "not_tracked_environments")),
 		}},
@@ -210,6 +211,9 @@ var views = map[string]view{
 			field("NAMESPACE", "namespace"), field("SERVICE", "name"), field("INSTANCES", "instances"), date("LAST SEEN", "last_seen_at"),
 		}},
 	}},
+	"list_hit_elsewhere": {sections: []section{{field: "services", columns: []column{
+		field("NAMESPACE", "namespace"), field("SERVICE", "name"), date("LAST HIT", "last_hit_at"),
+	}}}},
 	"list_instances": {sections: []section{{field: "instances", columns: []column{
 		date("LAST SEEN", "last_seen_at"), field("ENDED CLEANLY", "ended_cleanly"), field("AGENT", "agent_version"),
 		field("VERSION", "version"), field("BASELINE", "baseline"), ifAny(date("COUNTS BEHIND SINCE", "counts_behind_since")),

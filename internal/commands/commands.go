@@ -180,6 +180,10 @@ func (r *Request) Offset() int64 {
 // Has reports whether the request sends the query parameter name.
 func (r *Request) Has(name string) bool { return r.query.Has(name) }
 
+// Value returns the first value the request sends for the query parameter
+// name, or "".
+func (r *Request) Value(name string) string { return r.query.Get(name) }
+
 // AtMaximum reports whether the request sends the largest value the contract
 // allows for the query parameter name.
 func (r *Request) AtMaximum(name string) bool {

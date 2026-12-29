@@ -1104,3 +1104,15 @@ func (s stdinCancelling) Read(p []byte) (int, error) {
 	s.cancel()
 	return s.r.Read(p)
 }
+
+func TestWhoamiNamesTheServerInATerminalAlone(t *testing.T) {
+	env, _ := stack(t, answer(200, `{"tenant":"acme"}`))
+	server := env.vars["OTHERLODE_SERVER_URL"]
+	if code, out, _ := runIn(env, "whoami"); code != 0 || strings.Contains(out, server) {
+		t.Errorf("in a pipe: code=%d stdout=%q, want the server's JSON alone", code, out)
+	}
+	env.outTTY = true
+	if code, out, _ := runIn(env, "whoami"); code != 0 || !strings.HasSuffix(out, "\nServer: "+server+"\n") {
+		t.Errorf("in a terminal: code=%d stdout=%q, want it to end with the server", code, out)
+	}
+}
