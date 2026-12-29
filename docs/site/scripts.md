@@ -48,7 +48,7 @@ An error is a line on stderr, such as `otherlode: unauthorized (HTTP 401)`, ofte
 | 3 | The server refused the key: `401` or `403`. |
 | 4 | Try again later: `202`, `429` or `503`. |
 | 5 | The read is too large or too slow: `422` or `504`. Read [a scope that Otherlode keeps ready](/docs/server/how-it-works#which-scopes-have-a-snapshot), such as one environment with no version and no number of days. |
-| 6 | The server answered `404`: it doesn't know the service, the environment or the version. The message says which. |
+| 6 | The server answered `404`: it doesn't know the service, the environment or the version, or it stores the service or the environment and [doesn't track it](/docs/server/scope#your-plan-tracks-a-fixed-number-of-services). The message says which. |
 | 130 | Ctrl-C ended the command. |
 | 141 | The reader of stdout closed the pipe, as `head` does. |
 | 143 | SIGTERM ended the command. |

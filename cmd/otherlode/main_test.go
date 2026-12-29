@@ -598,6 +598,11 @@ func TestErrorExitCodesAndFormats(t *testing.T) {
 		jsonLine string
 	}{
 		{400, `{"error":"bad limit"}`, nil, 2, "otherlode: bad limit (HTTP 400)", "", `{"status":400,"error":"bad limit","retry_after_seconds":null,"last_failed_at":null}`},
+		{404, `{"error":"service not found"}`, nil, 6, "otherlode: service not found (HTTP 404)", missing, `{"status":404,"error":"service not found","retry_after_seconds":null,"last_failed_at":null}`},
+		{404, `{"error":"service not tracked"}`, nil, 6, "otherlode: service not tracked (HTTP 404)", "The name is right. The tenant has more services than its plan tracks, and this one is not tracked.", `{"status":404,"error":"service not tracked","retry_after_seconds":null,"last_failed_at":null}`},
+		{404, `{"error":"environment not tracked"}`, nil, 6, "otherlode: environment not tracked (HTTP 404)", "The name is right. The service reports from more environments than Otherlode tracks.", `{"status":404,"error":"environment not tracked","retry_after_seconds":null,"last_failed_at":null}`},
+		{404, `{"error":"environment not found"}`, nil, 6, "otherlode: environment not found (HTTP 404)", "Run \"otherlode list-services\" to see the environments the service reports from.", `{"status":404,"error":"environment not found","retry_after_seconds":null,"last_failed_at":null}`},
+		{404, `{"error":"version not found"}`, nil, 6, "otherlode: version not found (HTTP 404)", "Run \"otherlode list-instances\" for the service to see the versions that reported.", `{"status":404,"error":"version not found","retry_after_seconds":null,"last_failed_at":null}`},
 		{404, `404 page not found`, nil, 6, "otherlode: not found (HTTP 404)", missing, `{"status":404,"error":"not found","retry_after_seconds":null,"last_failed_at":null}`},
 		{401, `{"error":"invalid key"}`, nil, 3, "otherlode: invalid key (HTTP 401)", badKey, `{"status":401,"error":"invalid key","retry_after_seconds":null,"last_failed_at":null}`},
 		{403, `{"error":"wrong scope"}`, nil, 3, "otherlode: wrong scope (HTTP 403)", "", `{"status":403,"error":"wrong scope","retry_after_seconds":null,"last_failed_at":null}`},

@@ -5,6 +5,10 @@ This file records every notable change to the CLI, in the
 
 ## [Unreleased]
 
+### Changed
+
+- **A `404` for a service or an environment that Otherlode doesn't track says so.** It no longer tells you to check the name. An unknown environment or version points to the command that lists the ones the service reported.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
